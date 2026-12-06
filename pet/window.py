@@ -128,7 +128,7 @@ class PetWindow(QWidget):
 
     # ---------- 气泡 / 输入 ----------
     def say(self, text: str, ms: int = 6000):
-        self.chat.hide()
+        # 不再收聊天条：气泡与输入条共存（气泡文字顶对齐，输入条在气泡区底部不遮挡）
         self.bubble.say(text, ms)
 
     def show_chat(self, prefill: str = ""):

@@ -298,17 +298,15 @@ class PetController(QObject):
             self._play_any("startle", "happy", "sleepy")
             self.window.say(random.choice(WAKE_LINES), 5000)
             return
-        if self.window.chat.isVisible():
-            # 聊天条打开时：任何点击都不抢不藏（含双击第二下 release 与手快连点）
-            return
         if n >= 3:
             self._play_any("angry", "startle", "happy")
             self.window.say(random.choice(ANGRY_LINES), 6000)
             return
-        if n == 2:
+        if n == 2 and not self.window.chat.isVisible():
             # 窗口期内第二击直接打开聊天条：不依赖系统双击合成，触发更可靠
             self.window.show_chat()
             return
+        # 抚摸反应：每次点击都触发（聊天条开合不拦截；say 不再收聊天条）
         pool = [a for a in ("happy", "shy") if a in self.pack.actions] or ["happy"]
         if random.random() < 0.5:
             self.sprite.play(random.choice(pool))

@@ -59,5 +59,13 @@ app.processEvents()
 results["double_open"] = w.chat.isVisible()
 print("测试4 两击兜底 → 聊天条打开:", w.chat.isVisible(), "✓" if results["double_open"] else "✗")
 
+# --- 测试 5：聊天条打开时点击 → 抚摸反应照常触发且聊天条保持 ---
+w.show_chat()
+app.processEvents()
+w.clicked.emit(1)
+app.processEvents()
+results["react_with_chat"] = w.chat.isVisible() and ctrl.sprite.current_action() in ("happy", "shy")
+print("测试5 聊天条开时点击 → 反应触发且条保持:", results["react_with_chat"], "✓" if results["react_with_chat"] else "✗")
+
 print()
 print("ALL_PASS" if all(results.values()) else "HAS_FAIL")
