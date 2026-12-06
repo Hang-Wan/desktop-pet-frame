@@ -10,6 +10,8 @@ DATA_DIR = BASE_DIR / "data"
 CONFIG_FILE = BASE_DIR / "config.json"
 PERSONA_FILE = BASE_DIR / "persona.json"
 STATE_FILE = DATA_DIR / "state.json"
+MEMORY_FILE = DATA_DIR / "memory.json"
+BOND_FILE = DATA_DIR / "bond.json"
 
 DEFAULT_CONFIG = {
     "pet": {"pack": "whale_girl", "size": 1.0},

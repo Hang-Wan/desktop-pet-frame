@@ -5,6 +5,7 @@ import random
 import sys
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["PET_SELFTEST"] = "1"  # 记忆/亲密度数据重定向到 selftest 文件，不写真实数据
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -69,3 +70,11 @@ print("测试5 聊天条开时点击 → 反应触发且条保持:", results["re
 
 print()
 print("ALL_PASS" if all(results.values()) else "HAS_FAIL")
+
+# 清理自检数据，避免污染
+from pet.config import DATA_DIR  # noqa: E402
+
+for _name in ("memory.selftest.json", "bond.selftest.json"):
+    _p = DATA_DIR / _name
+    if _p.exists():
+        _p.unlink()

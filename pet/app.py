@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """桌宠主控：窗口 + 系统托盘 + 提醒调度 + 待机行为 + 大模型工作线程。"""
+import os
 import random
 import time
 from datetime import datetime
@@ -18,7 +19,9 @@ from PySide6.QtWidgets import (
 )
 
 from . import config as cfg_mod
-from .brain import Brain, emotion_action
+from .bond import BondStore
+from .brain import Brain
+from .memory import MemoryStore
 from .sprite import SpriteAnimator, load_pack
 from .tasks import TaskManager
 from .window import PetWindow
@@ -154,7 +157,14 @@ class PetController(QObject):
         super().__init__()
         self.cfg = cfg_mod.load_config()
         self.tasks = TaskManager(cfg_mod.DATA_DIR)
-        self.brain = Brain(self.cfg, self.tasks)
+        # 记忆/亲密度数据：自检与无头测试模式下重定向到独立文件，避免污染真实数据
+        if os.environ.get("PET_SELFTEST"):
+            self.memory = MemoryStore(cfg_mod.DATA_DIR / "memory.selftest.json")
+            self.bond = BondStore(cfg_mod.DATA_DIR / "bond.selftest.json")
+        else:
+            self.memory = MemoryStore(cfg_mod.MEMORY_FILE)
+            self.bond = BondStore(cfg_mod.BOND_FILE)
+        self.brain = Brain(self.cfg, self.tasks, memory=self.memory, bond=self.bond)
         self.state = cfg_mod.load_state()
 
         # ---- 形象包 ----
@@ -284,6 +294,19 @@ class PetController(QObject):
         if self.asleep:
             self.asleep = False
 
+    def _bond_event(self, kind: str):
+        """积累亲密度（chat/pet/feed）；升级时播报关系变化。"""
+        old, new = self.bond.add(kind)
+        if new > old:
+            self.window.say(
+                f"我们的关系又近一步啦！现在是【{self.bond.level_name}】阶段，"
+                f"以后也请多多指教～💕",
+                8000,
+            )
+            self._play_any("happy", "shy", "bubble")
+            return True
+        return False
+
     def _play_any(self, *candidates: str) -> bool:
         """播放当前形象包里存在的第一个动作（小包缺动作时按候选链兜底，不再静默回 idle）。"""
         for a in candidates:
@@ -307,6 +330,7 @@ class PetController(QObject):
             self.window.show_chat()
             return
         # 抚摸反应：每次点击都触发（聊天条开合不拦截；say 不再收聊天条）
+        self._bond_event("pet")
         pool = [a for a in ("happy", "shy") if a in self.pack.actions] or ["happy"]
         if random.random() < 0.5:
             self.sprite.play(random.choice(pool))
@@ -333,6 +357,7 @@ class PetController(QObject):
 
     def on_command(self, text: str):
         self.touch()
+        self._bond_event("chat")
         self._play_any("think", "work", "peek")
         self._worker = BrainWorker(self.brain, text, self)
         self._worker.done.connect(self._on_brain_reply)
@@ -344,13 +369,8 @@ class PetController(QObject):
         self.window.say(reply.text, ms)
         if reply.action == "think":
             return
-        if reply.from_llm:
-            # LLM 闲聊：从回复内容提取情绪 → 对应动作（无情绪则回退原动作）
-            act = emotion_action(reply.text) or reply.action
-            self._play_any(act, "happy", "bubble")
-        else:
-            # 本地指令：动作在形象包里就播；缺动作（如 live2d 包无 watch/sign）按候选链兜底
-            self._play_any(reply.action, "happy", "bubble")
+        # 动作已在 brain 端解析好（情绪标签 → 关键词兜底）；缺动作时按候选链兜底
+        self._play_any(reply.action or "bubble", "happy", "bubble")
 
     def _on_brain_failed(self, err: str):
         self.window.say(f"出错了：{err}", 8000)
@@ -364,6 +384,7 @@ class PetController(QObject):
         elif action == "schedule":
             self.window.say(self.tasks.format_schedule(None), 10000)
         elif action == "feed":
+            self._bond_event("feed")
             self._play_any("eat", "bento", "tea", "happy")
             self.window.say("咔嚓咔嚓……谢谢小鱼干！🐟", 4000)
         elif action == "grow":
@@ -499,6 +520,8 @@ class PetController(QObject):
         if not self.cfg.get("behavior", {}).get("greeting", True):
             return
         parts = [f"我是{self.brain.persona.get('name', '小蓝')}，来咯～🐋"]
+        if self.bond.level_idx > 0:
+            parts.append(f"我们已经是【{self.bond.level_name}】啦，今天也请多多指教～💕")
         today = self.tasks.schedules_on(datetime.now().date())
         if today:
             parts.append(f"今天有 {len(today)} 条日程，输入“今天日程”查看～")

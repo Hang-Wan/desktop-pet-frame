@@ -24,6 +24,8 @@ HELP_TEXT = (
     "📅 日程：记录日程：周六 露营 / 今天日程 / 未来日程 / 删除日程 露营\n"
     "🕐 时间：现在几点 / 今天几号\n"
     "🐟 投喂：吃小鱼干 / 喝奶茶\n"
+    "🧠 记忆：记住：我喜欢奶茶 / 你记得什么 / 忘记 奶茶\n"
+    "💕 羁绊：亲密度（查看和你的关系等级）\n"
     "🔧 其他：设置（配置大模型）、帮助\n"
     "配置大模型后，还可以直接和我聊天～"
 )
@@ -185,6 +187,67 @@ def emotion_action(text: str):
     return None
 
 
+# ---- 情绪标签：大模型结构化输出（参考 AIRI stage-ui-live2d 的情绪枚举设计）----
+# 让大模型在回复开头自带 [emotion:xxx] 标签，比从正文猜情绪稳定得多；
+# 标签缺失/无效时回退到上面的关键词规则。
+EMOTION_TAGS = (
+    "happy", "shy", "sad", "angry", "surprised",
+    "think", "curious", "awkward", "sleepy", "neutral",
+)
+
+# 情绪 → 动作名（对齐本项目的动作契约；播放层缺动作时还会按候选链兜底）
+EMOTION_ACTION = {
+    "happy": "happy",
+    "excited": "happy",
+    "shy": "shy",
+    "awkward": "shy",
+    "sad": "shy",
+    "angry": "angry",
+    "surprised": "startle",
+    "think": "think",
+    "question": "think",
+    "curious": "think",
+    "sleepy": "sleepy",
+    "neutral": None,
+}
+
+# 中文标签别名（本地模型偶尔用中文输出标签）
+EMOTION_CN_ALIAS = {
+    "开心": "happy", "高兴": "happy", "兴奋": "happy",
+    "害羞": "shy", "脸红": "shy", "尴尬": "awkward",
+    "难过": "sad", "伤心": "sad", "委屈": "sad",
+    "生气": "angry", "傲娇": "angry",
+    "惊讶": "surprised", "吃惊": "surprised",
+    "思考": "think", "疑问": "question", "好奇": "curious",
+    "困": "sleepy", "困了": "sleepy", "犯困": "sleepy",
+    "中性": "neutral", "平静": "neutral",
+}
+
+_EMOTION_TAG_RE = re.compile(r"[\[【]\s*emotion\s*[:：]\s*([A-Za-z\u4e00-\u9fff]{1,10})\s*[\]】]", re.I)
+_REMEMBER_TAG_RE = re.compile(r"[\[【]\s*remember\s*[:：]\s*([^\]【】]{1,60})\s*[\]】]", re.I)
+
+
+def parse_llm_reply(text: str):
+    """解析大模型回复里的结构化标记。
+
+    返回 (clean_text, emotion, memories)：
+    - clean_text：剥掉 [emotion:...] / [remember:...] 标记后的正文（给用户看的）
+    - emotion：归一化后的情绪名（EMOTION_ACTION 的键）或 None
+    - memories：模型建议记住的事实列表
+    """
+    t = text or ""
+    emotion = None
+    m = _EMOTION_TAG_RE.search(t)
+    if m:
+        raw = EMOTION_CN_ALIAS.get(m.group(1).lower(), m.group(1).lower())
+        if raw in EMOTION_ACTION:
+            emotion = raw
+        t = (t[: m.start()] + t[m.end():]).strip()
+    memories = [m.group(1).strip() for m in _REMEMBER_TAG_RE.finditer(t) if m.group(1).strip()]
+    t = _REMEMBER_TAG_RE.sub("", t).strip()
+    return t.strip(), emotion, memories
+
+
 class BrainReply:
     __slots__ = ("text", "action", "from_llm")
 
@@ -195,9 +258,11 @@ class BrainReply:
 
 
 class Brain:
-    def __init__(self, config: dict, tasks):
+    def __init__(self, config: dict, tasks, memory=None, bond=None):
         self.config = config
         self.tasks = tasks
+        self.memory = memory  # MemoryStore 或 None
+        self.bond = bond      # BondStore 或 None
         self.persona = load_persona()
         self.history = deque(maxlen=30)
 
@@ -218,8 +283,18 @@ class Brain:
         if llm_cfg.get("enabled") and llm_cfg.get("base_url"):
             try:
                 answer = self._ask_llm(text)
-                self.history.append(("assistant", answer))
-                return BrainReply(answer, "bubble", from_llm=True)
+                clean, emotion, memories = parse_llm_reply(answer)
+                if self.memory is not None:
+                    for fact in memories[:1]:  # 每条回复最多采纳一条记忆建议
+                        self.memory.add(fact, source="llm")
+                if not clean:
+                    clean = "嗯……（刚才走神了，你再说一遍好不好？）"
+                self.history.append(("assistant", clean))
+                # 情绪标签 → 动作；无标签回退关键词规则；再没有 → bubble
+                action = EMOTION_ACTION.get(emotion) if emotion else None
+                if action is None:
+                    action = emotion_action(clean) or "bubble"
+                return BrainReply(clean, action, from_llm=True)
             except Exception as e:
                 return BrainReply(
                     f"我联系大模型时出了问题：{e}\n可以先用本地指令（输入“帮助”看看）～",
@@ -244,6 +319,37 @@ class Brain:
                 f"平时最喜欢：帮忙设置提醒、记录日程，以及……摸鱼🐋",
                 "happy",
             )
+        if re.search(r"亲密度|好感度|我们.{0,4}(什么|啥)关系", t):
+            if self.bond is None:
+                return BrainReply("还没有亲密度的数据呢～", "idle")
+            return BrainReply(self.bond.status_text(), "happy")
+
+        # ---- 本地记忆 ----
+        # （文本里带“提醒/叫我/喊我”时按提醒意图走，不当作记忆指令）
+        m = re.search(r"^(?:帮我|请)?记住[：:，,\s]*(.+)$", t)
+        if m and self.memory is not None and not re.search(r"提醒|叫我|喊我|别让我忘", t):
+            fact = m.group(1).strip()
+            if self.memory.add(fact, source="user"):
+                return BrainReply(f"记住啦！「{fact}」～以后不会忘了🐋", "happy")
+            return BrainReply("这个我已经记住啦～", "happy")
+        m = re.search(r"^(?:忘掉|忘记)[：:，,\s]+(.+)$", t)
+        if m and self.memory is not None:
+            kw = m.group(1).strip()
+            n = self.memory.remove(kw)
+            if n:
+                return BrainReply(f"好啦，已经把关于「{kw}」的 {n} 条记忆忘掉啦", "shy")
+            return BrainReply("我没找到相关的记忆呢（输入“你记得什么”看看）", "shy")
+        if re.search(r"(你|你还)?记得.{0,3}(什么|哪些)|(我的|查看)记忆", t) and self.memory is not None:
+            all_mem = self.memory.list_all()
+            if not all_mem:
+                return BrainReply(
+                    "我还没记住什么新鲜事呢～告诉我一点关于你的事吧"
+                    "（比如“记住：我喜欢奶茶”）",
+                    "think",
+                )
+            shown = all_mem[-10:]
+            more = f"\n……还有 {len(all_mem) - 10} 条" if len(all_mem) > 10 else ""
+            return BrainReply("我记得这些事：\n" + "\n".join(f"· {s}" for s in shown) + more, "think")
 
         # 时间 / 日期
         if re.search(r"(现在)?几点|什么时间", t):
@@ -363,22 +469,43 @@ class Brain:
         return BrainReply(f"📝 已记录日程：{text}", "happy")
 
     # ---------- 大模型 ----------
-    def _system_prompt(self) -> str:
+    def _system_prompt(self, recall_query: str = "") -> str:
         p = self.persona
         now = datetime.now().strftime("%Y年%m月%d日 %H:%M")
-        return (
-            f"你是一只名叫「{p.get('name', '小助手')}」的桌宠助手。"
-            f"人设：{p.get('personality', '')}\n说话风格：{p.get('style', '')}\n"
-            f"当前时间：{now}。\n"
+        parts = [
+            f"你是一只名叫「{p.get('name', '小助手')}」的桌宠助手。",
+            f"人设：{p.get('personality', '')}\n说话风格：{p.get('style', '')}",
+            f"当前时间：{now}。",
+        ]
+        if self.bond is not None:
+            parts.append(self.bond.prompt_line())
+        if self.memory is not None and recall_query:
+            hits = self.memory.recall(recall_query, k=3)
+            if hits:
+                parts.append(
+                    "你记得这些关于用户的事（自然地运用，别刻意背出来）：" + "；".join(hits)
+                )
+        parts.append(
+            "回复格式要求（严格遵守）：\n"
+            "1. 第一行开头先给这条回复打情绪标签，格式 [emotion:xxx]，只能从这些里选一个："
+            + "/".join(EMOTION_TAGS)
+            + "（没有明显情绪就用 neutral）。\n"
+            "2. 只有当用户透露了值得长期记住的个人信息（名字/称呼、喜好厌恶、重要的宠物或家人、"
+            "工作学习、纪念日等）时，才在回复末尾附加 [remember:简短事实]，每条回复最多一条；"
+            "否则绝对不要加。\n"
+            "3. 去掉标签后的内容才是给用户看的正文。"
+        )
+        parts.append(
             "要求：用中文回复，简短自然（尽量不超过3句话），不使用 Markdown 格式，"
             "可以顺便关心一下用户（提醒喝水、久坐活动等）。"
         )
+        return "\n".join(parts)
 
     def _ask_llm(self, text: str) -> str:
         llm = self.config["llm"]
         base = llm.get("base_url", "").rstrip("/")
         url = base + "/chat/completions"
-        messages = [{"role": "system", "content": self._system_prompt()}]
+        messages = [{"role": "system", "content": self._system_prompt(text)}]
         messages += [{"role": r, "content": c} for r, c in list(self.history)[:-1]]
         messages.append({"role": "user", "content": text})
         body = json.dumps(
