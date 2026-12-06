@@ -2,7 +2,7 @@
 """气泡对话与命令行输入组件。"""
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QLineEdit, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QPushButton, QWidget
 
 
 class Bubble(QWidget):
@@ -52,7 +52,8 @@ class Bubble(QWidget):
         box_h = text_h + 2 * pad - 4
         box_w = min(rect.width() + 2 * pad, w - 4)
         x = (w - box_w) / 2
-        y = 2
+        # 底部锚定：气泡贴着控件底边画，尾巴指向下方的宠物（多行时向上长）
+        y = max(2, self.height() - box_h - 16)
         tail_cx = w / 2
         tail_top = y + box_h
 
@@ -88,7 +89,7 @@ class ChatBar(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.edit = QLineEdit(self)
-        self.edit.setPlaceholderText("输入指令或说的话…（Enter 发送，Esc 关闭）")
+        self.edit.setPlaceholderText("输入指令或说的话…（Enter 发送，✕/Esc 关闭）")
         self.edit.setAttribute(Qt.WA_InputMethodEnabled, True)
         self.edit.setStyleSheet(
             """
@@ -105,7 +106,40 @@ class ChatBar(QWidget):
             """
         )
         self.edit.returnPressed.connect(self._on_enter)
+
+        # ✕ 取消按钮：点出来的东西要关得掉（Esc 之外的显式出口）
+        self._btn = QPushButton("✕", self)
+        self._btn.setFixedSize(30, 30)
+        self._btn.setToolTip("关闭")
+        self._btn.setStyleSheet(
+            """
+            QPushButton {
+                background: rgba(255, 255, 255, 242);
+                border: 2px solid #96aacd;
+                border-radius: 15px;
+                color: #5b6b8c;
+                font-size: 13px;
+            }
+            QPushButton:hover {
+                background: #ffe9ec;
+                border-color: #e08a97;
+                color: #c05565;
+            }
+            """
+        )
+        self._btn.clicked.connect(self._on_cancel)
+
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(6)
+        lay.addWidget(self.edit, 1)
+        lay.addWidget(self._btn, 0)
         self.hide()
+
+    def _on_cancel(self):
+        self.edit.clear()
+        self.hide()
+        self.cancelled.emit()
 
     def _on_enter(self):
         text = self.edit.text().strip()

@@ -118,6 +118,27 @@ class PetWindow(QWidget):
             p.drawImage(int(x), int(y), img)
         p.restore()
 
+    def _hits_character(self, wx: int, wy: int) -> bool:
+        """点击命中判定：透明空白区（头顶大空白/气泡区）不触发互动。"""
+        if self.sprite is None:
+            return True
+        img = self.sprite.current_image()
+        if img is None:
+            return True
+        target_w = self._draw_w
+        target_h = int(target_w * img.height() / max(1, img.width()))
+        x = (self.width() - target_w) / 2
+        y = self.height() - target_h - 4
+        if not (x <= wx <= x + target_w and y <= wy <= y + target_h):
+            return False
+        u = (wx - x) / target_w
+        v = (wy - y) / target_h
+        if self._flip:
+            u = 1.0 - u
+        ix = min(img.width() - 1, max(0, int(u * img.width())))
+        iy = min(img.height() - 1, max(0, int(v * img.height())))
+        return ((img.pixel(ix, iy) >> 24) & 0xFF) > 10
+
     def refresh(self):
         self.update()
 
@@ -142,6 +163,9 @@ class PetWindow(QWidget):
     # ---------- 鼠标互动 ----------
     def mousePressEvent(self, ev):
         if ev.button() == Qt.LeftButton:
+            if not self._hits_character(ev.position().toPoint()):
+                ev.accept()  # 点在角色外空白：静默忽略
+                return
             self._press_pos = ev.globalPosition().toPoint()
             self._drag_offset = ev.globalPosition().toPoint() - self.pos()
             self._drag_tilt = 0.0
@@ -180,6 +204,9 @@ class PetWindow(QWidget):
             self.update()
             self.drag_ended.emit()
         else:
+            if not self._hits_character(ev.position().toPoint()):
+                ev.accept()
+                return
             from datetime import datetime
 
             now = datetime.now().timestamp()
