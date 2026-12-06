@@ -1,0 +1,184 @@
+{
+  "id": "whale_girl",
+  "name": "鲸鱼娘·小蓝",
+  "credit": "动画素材 © yanzwzz · github.com/yanzwzz/dsh-whale-girl-pet · MIT License",
+  "frame_width": 220,
+  "fps": 24,
+  "facing": "right",
+  "actions": {
+    "idle": {
+      "dir": "frames/idle",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "happy": {
+      "dir": "frames/happy",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "shy": {
+      "dir": "frames/shy",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "angry": {
+      "dir": "frames/angry",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "drag": {
+      "dir": "frames/drag",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "think": {
+      "dir": "frames/think",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "sleep": {
+      "dir": "frames/sleep",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "sleepy": {
+      "dir": "frames/sleepy",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "yawn": {
+      "dir": "frames/yawn",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "stretch": {
+      "dir": "frames/stretch",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "eat": {
+      "dir": "frames/eat",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "bento": {
+      "dir": "frames/bento",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "tea": {
+      "dir": "frames/tea",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "bubble": {
+      "dir": "frames/bubble",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "walk": {
+      "dir": "frames/walk",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "float": {
+      "dir": "frames/float",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "watch": {
+      "dir": "frames/watch",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "sign": {
+      "dir": "frames/sign",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "startle": {
+      "dir": "frames/startle",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "sneeze": {
+      "dir": "frames/sneeze",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "cube": {
+      "dir": "frames/cube",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "hum": {
+      "dir": "frames/hum",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "work": {
+      "dir": "frames/work",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "peek": {
+      "dir": "frames/peek",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "wallet": {
+      "dir": "frames/wallet",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "spin": {
+      "dir": "frames/spin",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "clean": {
+      "dir": "frames/clean",
+      "loop": true,
+      "frames": 240,
+      "fps": 24
+    },
+    "tail_slap": {
+      "dir": "frames/tail_slap",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    },
+    "nap_startled": {
+      "dir": "frames/nap_startled",
+      "loop": false,
+      "frames": 240,
+      "fps": 24
+    }
+  }
+}

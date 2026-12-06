@@ -1,0 +1,18 @@
+{
+  "pet": {
+    "pack": "whale_girl_live2d",
+    "size": 1.0
+  },
+  "llm": {
+    "enabled": true,
+    "base_url": "http://127.0.0.1:47831/v1",
+    "model": "qwen4-35b-a3b-ultra",
+    "api_key": ""
+  },
+  "behavior": {
+    "sound": true,
+    "wander": true,
+    "greeting": true,
+    "anim_speed": 1.0
+  }
+}

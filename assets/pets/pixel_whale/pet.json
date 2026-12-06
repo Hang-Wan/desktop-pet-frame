@@ -1,0 +1,64 @@
+{
+  "id": "pixel_whale",
+  "name": "像素小鲸鱼",
+  "credit": "Pixel art © 2026 lhh010 · github.com/lhh010/dsh-ui-whale · BSD 3-Clause（见本目录 LICENSE.txt）",
+  "frame_width": 240,
+  "fps": 16.667,
+  "facing": "left",
+  "actions": {
+    "idle": {
+      "dir": "frames/idle",
+      "loop": true,
+      "frames": 100,
+      "fps": 16.667
+    },
+    "happy": {
+      "dir": "frames/happy",
+      "loop": false,
+      "frames": 18,
+      "fps": 16.667
+    },
+    "bubble": {
+      "dir": "frames/bubble",
+      "loop": false,
+      "frames": 20,
+      "fps": 16.667
+    },
+    "sleepy": {
+      "dir": "frames/sleepy",
+      "loop": false,
+      "frames": 26,
+      "fps": 16.667
+    },
+    "sleep": {
+      "dir": "frames/sleep",
+      "loop": true,
+      "frames": 120,
+      "fps": 16.667
+    },
+    "float": {
+      "dir": "frames/float",
+      "loop": true,
+      "frames": 63,
+      "fps": 16.667
+    },
+    "angry": {
+      "dir": "frames/angry",
+      "loop": false,
+      "frames": 25,
+      "fps": 16.667
+    },
+    "drag": {
+      "dir": "frames/drag",
+      "loop": false,
+      "frames": 20,
+      "fps": 16.667
+    },
+    "think": {
+      "dir": "frames/think",
+      "loop": false,
+      "frames": 33,
+      "fps": 16.667
+    }
+  }
+}

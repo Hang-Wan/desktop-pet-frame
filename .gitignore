@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node（Live2D 捕获工具依赖）
+tools/live2d-capture/node_modules/
+
+# 运行时个人数据（提醒/日程/窗口状态/单实例锁）
+data/
+
+# 大型生成资产（可由脚本复现，不入库）
+assets/pets/whale_girl/frames/
+tools/live2d-capture/frames/
+tools/live2d-capture/probe_out/
+
+# to_mat 的 webm 副本（与 source-webm 逐字节相同，只保留说明与加工产物）
+assets/to_mat/priority/
+assets/to_mat/optional/
+
+# 授权未核实的候选素材研究产物
+assets/candidate-src/
+tools/preview/candidate_*.png

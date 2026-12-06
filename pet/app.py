@@ -1,0 +1,528 @@
+# -*- coding: utf-8 -*-
+"""桌宠主控：窗口 + 系统托盘 + 提醒调度 + 待机行为 + 大模型工作线程。"""
+import random
+import time
+from datetime import datetime
+
+from PySide6.QtCore import QObject, QLockFile, QPointF, Qt, QTimer, QThread, Signal
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap, QPolygonF, QGuiApplication
+from PySide6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QDialog,
+    QFormLayout,
+    QLineEdit,
+    QMenu,
+    QMessageBox,
+    QSystemTrayIcon,
+)
+
+from . import config as cfg_mod
+from .brain import Brain
+from .sprite import SpriteAnimator, load_pack
+from .tasks import TaskManager
+from .window import PetWindow
+
+AMBIENT_ACTIONS = ["yawn", "stretch", "peek", "hum", "cube", "tea", "wallet", "sneeze"]
+
+PET_LINES = [
+    "哎呀，别戳我啦～痒痒的🐋",
+    "摸摸我，今天也要元气满满哦！",
+    "嘿嘿，是不是想我啦～",
+    "需要我帮忙设置提醒吗？输入“帮助”看看～",
+    "咕噜咕噜……被摸得很舒服啦",
+]
+ANGRY_LINES = [
+    "哼！人家不是吉祥物啦，人家会认真干活的！(ㄒoㄒ)",
+    "呜哇！再戳真的要生气了哦！",
+    "生气鲸鱼上线中……哼，不理你了（才怪）",
+]
+WAKE_LINES = [
+    "唔……啊……我没在睡觉！（尾巴一激灵）",
+    "呼哇，睡得正香呢……有什么吩咐？",
+]
+
+
+def make_tray_icon() -> QIcon:
+    pm = QPixmap(64, 64)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    # 身体
+    p.setBrush(QColor(91, 141, 239))
+    p.drawEllipse(6, 14, 46, 38)
+    # 尾鳍
+    p.setBrush(QColor(70, 115, 210))
+    tail = QPolygonF([QPointF(50, 33), QPointF(62, 22), QPointF(60, 44)])
+    p.drawPolygon(tail)
+    # 肚皮
+    p.setBrush(QColor(214, 230, 255))
+    p.drawEllipse(14, 32, 30, 18)
+    # 眼睛
+    p.setBrush(QColor(30, 40, 60))
+    p.drawEllipse(20, 26, 6, 7)
+    # 腮红
+    p.setBrush(QColor(255, 150, 160, 170))
+    p.drawEllipse(31, 33, 8, 5)
+    p.end()
+    return QIcon(pm)
+
+
+class BrainWorker(QThread):
+    """后台跑 brain.respond，避免大模型网络请求卡住界面。"""
+
+    done = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, brain: Brain, text: str, parent=None):
+        super().__init__(parent)
+        self.brain = brain
+        self.text = text
+
+    def run(self):
+        try:
+            self.done.emit(self.brain.respond(self.text))
+        except Exception as e:  # noqa: BLE001
+            self.failed.emit(str(e))
+
+
+class PrefetchWorker(QThread):
+    """后台预解码常用动作的帧序列，避免首次播放时卡顿。"""
+
+    def __init__(self, sprite, actions, parent=None):
+        super().__init__(parent)
+        self.sprite = sprite
+        self.actions = actions
+
+    def run(self):
+        for a in self.actions:
+            try:
+                self.sprite.frames(a)
+            except Exception:
+                pass
+
+
+class SettingsDialog(QDialog):
+    def __init__(self, cfg: dict, parent=None):
+        super().__init__(parent)
+        self.cfg = cfg
+        self.setWindowTitle("桌宠设置")
+        llm = cfg.setdefault("llm", {})
+        form = QFormLayout(self)
+        self.enabled = QCheckBox("启用大模型对话（本地指令始终可用）")
+        self.enabled.setChecked(bool(llm.get("enabled")))
+        self.base_url = QLineEdit(str(llm.get("base_url", "")))
+        self.model = QLineEdit(str(llm.get("model", "")))
+        self.api_key = QLineEdit(str(llm.get("api_key", "")))
+        self.api_key.setEchoMode(QLineEdit.Password)
+        self.max_tokens = QLineEdit(str(llm.get("max_tokens", 1200)))
+        form.addRow(self.enabled)
+        form.addRow("API 地址：", self.base_url)
+        form.addRow("模型名：", self.model)
+        form.addRow("API Key（本地端点可留空）：", self.api_key)
+        form.addRow("max_tokens（推理模型调大些）：", self.max_tokens)
+        tip = QLineEdit("示例：DeepSeek → https://api.deepseek.com/v1 / deepseek-chat；"
+                        "Ollama → http://localhost:11434/v1 / 模型名")
+        tip.setReadOnly(True)
+        tip.setStyleSheet("color: #777; border: none; font-size: 11px;")
+        form.addRow(tip)
+        from PySide6.QtWidgets import QDialogButtonBox
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.accepted.connect(self._save)
+        buttons.rejected.connect(self.reject)
+        form.addRow(buttons)
+        self.resize(430, self.sizeHint().height())
+
+    def _save(self):
+        llm = self.cfg["llm"]
+        llm["enabled"] = self.enabled.isChecked()
+        llm["base_url"] = self.base_url.text().strip() or "https://api.deepseek.com/v1"
+        llm["model"] = self.model.text().strip() or "deepseek-chat"
+        llm["api_key"] = self.api_key.text().strip()
+        try:
+            llm["max_tokens"] = max(64, int(self.max_tokens.text().strip() or 1200))
+        except ValueError:
+            llm["max_tokens"] = 1200
+        cfg_mod.save_config(self.cfg)
+        self.accept()
+
+
+class PetController(QObject):
+    def __init__(self):
+        super().__init__()
+        self.cfg = cfg_mod.load_config()
+        self.tasks = TaskManager(cfg_mod.DATA_DIR)
+        self.brain = Brain(self.cfg, self.tasks)
+        self.state = cfg_mod.load_state()
+
+        # ---- 形象包 ----
+        pack_id = self.cfg["pet"].get("pack", "whale_girl")
+        packs = cfg_mod.list_packs()
+        if not packs:
+            raise SystemExit("没有找到任何形象包，请先运行 tools/convert_animations.py 生成素材。")
+        if not any(p["id"] == pack_id for p in packs):
+            pack_id = packs[0]["id"]
+        self.pack = load_pack(cfg_mod.PETS_DIR, pack_id)
+        self._build_sprite()
+
+        # ---- 窗口 ----
+        self.window = PetWindow()
+        self.sprite.frame_changed.connect(self.window.refresh)
+        self.window.set_sprite(self.sprite, self._draw_width())
+        if self.state.get("x") is not None:
+            self.window.move(int(self.state["x"]), int(self.state["y"]))
+        else:
+            geo = QGuiApplication.primaryScreen().availableGeometry()
+            self.window.move(geo.right() - self.window.width() - 60,
+                             geo.bottom() - self.window.height() - 20)
+        self.window.clamp_to_screen()
+
+        # ---- 托盘 ----
+        self.tray = QSystemTrayIcon(make_tray_icon())
+        menu = QMenu()
+        self.act_toggle = menu.addAction("显示/隐藏 宠物")
+        self.act_toggle.triggered.connect(self._toggle_visible)
+        menu.addAction("📅 今日日程", lambda: self.window.say(self.tasks.format_schedule(datetime.now().date()), 9000))
+        menu.addAction("⏰ 添加提醒…", lambda: self.window.show_chat("提醒我 "))
+        menu.addSeparator()
+        menu.addAction("⚙️ 设置…", self.open_settings)
+        menu.addAction("❌ 退出", self.quit)
+        self.tray.setContextMenu(menu)
+        self.tray.setToolTip("桌宠小助手")
+        self.tray.activated.connect(
+            lambda reason: self.window.show_chat() if reason == QSystemTrayIcon.DoubleClick else None
+        )
+        self.tray.show()
+
+        # ---- 信号 ----
+        w = self.window
+        w.clicked.connect(self.on_clicked)
+        w.double_clicked.connect(self.on_double)
+        w.drag_started.connect(self.on_drag_started)
+        w.drag_ended.connect(self.on_drag_ended)
+        w.command_submitted.connect(self.on_command)
+        w.menu_action.connect(self.on_menu)
+
+        # ---- 定时器 ----
+        self.scheduler = QTimer(self)
+        self.scheduler.timeout.connect(self._tick_reminders)
+        self.scheduler.start(10_000)
+
+        self.behavior = QTimer(self)
+        self.behavior.timeout.connect(self._behavior_tick)
+        self.behavior.start(5_000)
+
+        self.walk_timer = QTimer(self)
+        self.walk_timer.setTimerType(Qt.PreciseTimer)
+        self.walk_timer.timeout.connect(self._walk_step)
+
+        self.last_interact = time.time()
+        self.last_ambient = time.time()
+        self.walking = False
+        self.asleep = False
+        self._dragging = False
+        self._walk_target_x = 0
+        self._worker = None
+        self._prefetch = None
+
+        self.sprite.play("idle")
+        QTimer.singleShot(1000, self._startup_greeting)
+        self._check_missed()
+        # 后台预加载最常用的动作帧，消除首次播放时的解码卡顿
+        self._prefetch = PrefetchWorker(
+            self.sprite, [a for a in ("happy", "drag", "think") if a in self.pack.actions], self
+        )
+        self._prefetch.start()
+
+    # ---------- 形象 ----------
+    def _draw_width(self) -> int:
+        size = float(self.cfg["pet"].get("size", 1.0))
+        return max(80, int(self.pack.frame_width * size))
+
+    def _build_sprite(self):
+        self.sprite = SpriteAnimator(self.pack)
+        self.sprite.speed = float(self.cfg.get("behavior", {}).get("anim_speed", 1.0))
+        self.sprite.action_finished.connect(self._on_action_finished)
+        if hasattr(self, "window"):
+            self.sprite.frame_changed.connect(self.window.refresh)
+
+    def _switch_pack(self, pack_id: str):
+        try:
+            self.pack = load_pack(cfg_mod.PETS_DIR, pack_id)
+        except Exception as e:
+            self.window.say(f"这个形象包加载失败：{e}", 8000)
+            return
+        self._build_sprite()
+        self.window.set_sprite(self.sprite, self._draw_width())
+        self.cfg["pet"]["pack"] = pack_id
+        cfg_mod.save_config(self.cfg)
+        self.sprite.play("idle")
+        self.window.say("换上新形象啦，好看吗？🐋", 5000)
+
+    def _apply_size(self, delta: float):
+        size = min(1.6, max(0.6, float(self.cfg["pet"].get("size", 1.0)) + delta))
+        self.cfg["pet"]["size"] = round(size, 2)
+        cfg_mod.save_config(self.cfg)
+        self.window.set_sprite(self.sprite, self._draw_width())
+        self.window.clamp_to_screen()
+        self._save_position()
+
+    def _on_action_finished(self, action: str):
+        if action == "sleepy" and self.asleep:
+            self._play_any("sleep", "sleepy")
+        elif action == "drag" and self._dragging:
+            # 还在被拖着 → 循环播放“被拎起来”，避免拖到一半跳回待机
+            self._play_any("drag", "idle")
+
+    # ---------- 互动 ----------
+    def touch(self):
+        self.last_interact = time.time()
+        if self.walking:
+            self._stop_walk()
+        if self.asleep:
+            self.asleep = False
+
+    def _play_any(self, *candidates: str) -> bool:
+        """播放当前形象包里存在的第一个动作（小包缺动作时按候选链兜底，不再静默回 idle）。"""
+        for a in candidates:
+            if a in self.pack.actions:
+                self.sprite.play(a)
+                return True
+        return False
+
+    def on_clicked(self, n: int):
+        self.touch()
+        if self.asleep:
+            self._play_any("startle", "happy", "sleepy")
+            self.window.say(random.choice(WAKE_LINES), 5000)
+            return
+        if n >= 3:
+            self.window.chat.hide()  # 连点生气：收起可能被双击打开的聊天条
+            self._play_any("angry", "startle", "happy")
+            self.window.say(random.choice(ANGRY_LINES), 6000)
+            return
+        if self.window.chat.isVisible():
+            # 双击的第二下 release 会再发一次 clicked：聊天条已打开，不抢不藏
+            return
+        pool = [a for a in ("happy", "shy") if a in self.pack.actions] or ["happy"]
+        if random.random() < 0.5:
+            self.sprite.play(random.choice(pool))
+            self.window.say(random.choice(PET_LINES), 5000)
+        else:
+            self._play_any("happy", "stretch", "bubble")
+
+    def on_double(self):
+        was_asleep = self.asleep
+        self.touch()
+        if was_asleep:
+            self._play_any("startle", "happy", "sleepy")
+        self.window.show_chat()
+
+    def on_drag_started(self):
+        self.touch()
+        self._dragging = True
+        self._play_any("drag", "startle", "happy")
+
+    def on_drag_ended(self):
+        self._dragging = False
+        self.touch()
+        self._save_position()
+
+    def on_command(self, text: str):
+        self.touch()
+        self._play_any("think", "work", "peek")
+        self._worker = BrainWorker(self.brain, text, self)
+        self._worker.done.connect(self._on_brain_reply)
+        self._worker.failed.connect(self._on_brain_failed)
+        self._worker.start()
+
+    def _on_brain_reply(self, reply):
+        ms = min(16000, 4500 + len(reply.text) * 90)
+        self.window.say(reply.text, ms)
+        if reply.action != "think":
+            self.sprite.play(reply.action)
+
+    def _on_brain_failed(self, err: str):
+        self.window.say(f"出错了：{err}", 8000)
+
+    def on_menu(self, action: str):
+        self.touch()
+        if action == "chat":
+            self.window.show_chat()
+        elif action == "remind":
+            self.window.show_chat("提醒我 ")
+        elif action == "schedule":
+            self.window.say(self.tasks.format_schedule(None), 10000)
+        elif action == "feed":
+            self._play_any("eat", "bento", "tea", "happy")
+            self.window.say("咔嚓咔嚓……谢谢小鱼干！🐟", 4000)
+        elif action == "grow":
+            self._apply_size(0.15)
+        elif action == "shrink":
+            self._apply_size(-0.15)
+        elif action.startswith("pack:"):
+            self._switch_pack(action.split(":", 1)[1])
+        elif action == "settings":
+            self.open_settings()
+        elif action == "quit":
+            self.quit()
+
+    def open_settings(self):
+        dlg = SettingsDialog(self.cfg, self.window)
+        dlg.exec()
+
+    def quit(self):
+        if self._prefetch is not None and self._prefetch.isRunning():
+            self._prefetch.wait(3000)
+        self._save_position()
+        self.tray.hide()
+        QApplication.quit()
+
+    def _toggle_visible(self):
+        if self.window.isVisible():
+            self.window.hide()
+        else:
+            self.window.show()
+            self.window.raise_()
+
+    def _save_position(self):
+        self.state["x"] = self.window.x()
+        self.state["y"] = self.window.y()
+        cfg_mod.save_state(self.state)
+
+    # ---------- 提醒调度 ----------
+    def _tick_reminders(self):
+        due = self.tasks.due_reminders(datetime.now())
+        for r in due[:2]:
+            self._fire_reminder(r["text"])
+
+    def _fire_reminder(self, text: str, prefix: str = "⏰ "):
+        self.window.say(f"{prefix}提醒时间到：{text}", 14000)
+        self.tray.showMessage("桌宠提醒", text, QSystemTrayIcon.Warning, 10000)
+        self._play_any("startle", "bubble", "happy")
+        if self.cfg.get("behavior", {}).get("sound", True):
+            try:
+                import winsound
+
+                winsound.MessageBeep()
+            except Exception:
+                pass
+
+    def _check_missed(self):
+        missed = self.tasks.missed_reminders(datetime.now())
+        if not missed:
+            return
+        for r in missed:
+            self.tasks.mark_done(r["id"])
+        if len(missed) == 1:
+            self.window.say(f"💤 我上次不在的时候，有一条提醒错过了：{missed[0]['text']}", 12000)
+        else:
+            names = "、".join(r["text"] for r in missed[:3])
+            self.window.say(f"💤 我上次不在的时候，有 {len(missed)} 条提醒错过了：{names}", 12000)
+
+    # ---------- 待机行为 ----------
+    def _behavior_tick(self):
+        if self.walking:
+            return
+        idle_s = time.time() - self.last_interact
+        if self.asleep:
+            return
+        if idle_s > 600:  # 10 分钟没动静 → 睡觉
+            self.asleep = True
+            self._play_any("sleepy", "sleep")
+            return
+        if idle_s > 180 and time.time() - self.last_ambient > 90:
+            self.last_ambient = time.time()
+            pool = [a for a in AMBIENT_ACTIONS if a in self.pack.actions]
+            if pool:
+                self.sprite.play(random.choice(pool))
+            return
+        if (
+            self.cfg.get("behavior", {}).get("wander", True)
+            and idle_s > 40
+            and random.random() < 0.12
+        ):
+            self._start_walk()
+
+    def _start_walk(self):
+        # 只有动作表里带位移类动作（float/walk）的形象包才散步；
+        # 书桌场景这类"坐定"形象安静待着，避免旧跑步逻辑造成的莫名平移
+        if not any(a in self.pack.actions for a in ("float", "walk")):
+            return
+        geo = QGuiApplication.primaryScreen().availableGeometry()
+        margin = 40
+        lo = geo.left() + margin
+        hi = geo.right() - self.window.width() - margin
+        if hi <= lo:
+            return
+        self._walk_target_x = random.randint(lo, hi)
+        if abs(self._walk_target_x - self.window.x()) < 60:
+            return
+        self.walking = True
+        # 用“原地漂浮踏步”（踏步动画与平移更匹配），速度放缓
+        self.sprite.play("float")
+        self.walk_timer.start(40)
+
+    def _walk_step(self):
+        cur_x = self.window.x()
+        dx = self._walk_target_x - cur_x
+        if abs(dx) <= 3:
+            self._stop_walk()
+            return
+        direction = 1 if dx > 0 else -1
+        # 按形象包声明的朝向决定镜像：朝向左的包向右移动时镜像，反之亦然
+        facing = getattr(self.pack, "facing", "front")
+        flip = (facing == "left" and direction > 0) or (facing == "right" and direction < 0)
+        self.window.set_flipped(flip)
+        self.window.move(cur_x + direction * 3, self.window.y())
+
+    def _stop_walk(self):
+        self.walking = False
+        self.walk_timer.stop()
+        self.sprite.play("idle")
+        self._save_position()
+
+    # ---------- 启动 ----------
+    def _startup_greeting(self):
+        if not self.cfg.get("behavior", {}).get("greeting", True):
+            return
+        parts = [f"我是{self.brain.persona.get('name', '小蓝')}，来咯～🐋"]
+        today = self.tasks.schedules_on(datetime.now().date())
+        if today:
+            parts.append(f"今天有 {len(today)} 条日程，输入“今天日程”查看～")
+        if not self.tasks.reminders.items and not self.tasks.schedule.items:
+            parts.append("双击我聊天，右键有菜单；输入“帮助”看我会什么～")
+        self.window.say("\n".join(parts), 9000)
+        self.sprite.play("happy")
+
+
+def run() -> int:
+    import sys
+
+    app = QApplication(sys.argv)
+    app.setApplicationName("桌宠小助手")
+    app.setQuitOnLastWindowClosed(False)
+
+    cfg_mod.ensure_dirs()
+    lock = QLockFile(str(cfg_mod.DATA_DIR / "pet.lock"))
+    if not lock.tryLock(0):
+        # 已在运行：静默退出。不弹模态框——避免重复双击启动器时
+        # 弹出无人点击的对话框（会一直阻塞进程）。
+        print("桌宠已经在运行啦（单实例锁）；看看屏幕角落或系统托盘。", flush=True)
+        return 0
+
+    try:
+        controller = PetController()
+    except SystemExit as e:
+        QMessageBox.warning(None, "桌宠小助手", str(e))
+        return 1
+    controller.window.show()
+    import os
+
+    if os.environ.get("PET_SELFTEST"):
+        QTimer.singleShot(3000, lambda: (print("SELFTEST_OK", flush=True), app.quit()))
+    rc = app.exec()
+    lock.unlock()
+    return rc

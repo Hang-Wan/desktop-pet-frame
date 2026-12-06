@@ -1,0 +1,87 @@
+====================================================
+ 鲸鱼娘桌宠素材处理说明（抠图 / 去背景）
+====================================================
+
+【材料在哪】
+桌面宠物项目目录\assets\to_mat\
+  - priority\   9 个优先视频（日常最常见到的动作，建议先做这些）
+  - optional\   其余 20 个（有空再做）
+  - processed\  你处理好的成品放这里（见下）
+文件名用的是 ASCII 名（避免抠图工具不认中文文件名），
+对照表在本文最下方。
+源视频规格：360×360、24fps、约 10 秒、纯黑背景。
+
+【先说重要的：不用调色】
+我检测过源视频：解码后没有绿边、没有偏色。
+你看到的"绿边"是桌宠渲染时半透明软边缘与桌面背景混合造成的，
+"头发缝隙黑边"是压缩视频里发丝间透出的黑底没抠干净。
+只要你的抠图输出【干净的透明边缘 + 发丝缝隙也抠掉】，
+这两个问题都会消失。
+
+【推荐工具】（都在浏览器里跑，视频不上传服务器，隐私安全）
+1. ProDesigner 视频抠图 —— 中文界面，支持 WebM，可导出 PNG 帧序列，
+   跨帧稳定处理（边缘不闪烁）：
+   https://www.prodesigner.app/zh/tools/视频抠图/
+2. 帧工坊 FrameCraft —— 中文，支持批量序列帧，导出透明 PNG/APNG：
+   https://www.framecraft.cn/remove-background.html
+3. unscreen.io —— 免费无水印，浏览器内处理，透明背景：
+   https://www.unscreen.io/en/free-video-background-remover
+4. WaveSpeed AI / Rotato —— 导出透明 WebM：
+   https://wavespeed.ai/free-tools/remove-video-background
+   https://tools.rotato.app/remove-background
+
+【处理要点】
+1. 用 AI / 智能模式（角色有细发丝和飘带，纯色抠图模式可能不够）
+2. 有"保留发丝 / 精细边缘 / hair preservation"选项的话打开
+3. 头发缝隙、手臂和身体之间透出的黑底，也要抠成透明
+4. 帧率、时长、分辨率保持原样（24fps、约 10 秒、360×360）
+5. 导出格式优先级：
+   ① PNG 序列（每帧一张 PNG，带透明通道）—— 最理想
+   ② 带透明通道的视频（WebM 或 MOV）—— 也很好
+   ③ 带透明的 GIF / APNG —— 凑合能用（边缘只有全透明/全不透明）
+   × 不要"绿幕 MP4"之类不带透明的格式
+
+【怎么给我】
+放进 assets\to_mat\processed\ ，一个动作一个文件夹（或一个文件）：
+  - PNG 序列：processed\idle\f000.png、f001.png …
+  - 透明视频：processed\idle.webm（或 .mov）
+  - 透明 GIF：processed\idle.gif
+动作名用对照表里的 ASCII 名。
+放好后跟我说一声即可——我来转换、入库、测试。
+可以一次做一个动作，做完一个我入库一个，不用全做完。
+
+建议顺序：idle（待机，最重要）→ happy / drag / think → 其余。
+
+【文件名对照表】
+priority\（9 个优先）:
+  idle.web       = 待机呼吸休闲          （待机动画，最重要！）
+  happy.webm     = 点击回应 - 开心跃动   （单击她时）
+  drag.webm      = 被鼠标拖拽悬空反馈    （拖动她时）
+  think.webm     = 工作思考              （处理指令时）
+  sleep.webm     = 原地小憩沉眠          （长时间不动睡觉）
+  float.webm     = 原地漂浮踏步          （自己散步/游动）
+  angry.webm     = 点击回应 - 傲娇生气   （快速连点时）
+  bubble.webm    = 鲸鱼吐泡泡特效        （说话/提醒时）
+  sleepy.webm    = 睡眼惺忪              （困了打瞌睡）
+
+optional\（20 个，有空再做）:
+  shy.webm        = 点击回应 - 害羞惊讶
+  yawn.webm       = 哈欠连天
+  stretch.webm    = 超大伸懒腰
+  eat.webm        = 吃小鱼干
+  bento.webm      = 吃盒饭
+  tea.webm        = 喝奶茶
+  walk.webm       = 螃蟹走路
+  watch.webm      = 看表叹气
+  sign.webm       = 空白举牌
+  startle.webm    = 被吓一跳（炸毛）
+  sneeze.webm     = 打喷嚏
+  cube.webm       = 原地专心玩魔方
+  hum.webm        = 悠闲哼歌
+  work.webm       = 认真工作
+  peek.webm       = 东张西望
+  wallet.webm     = 翻钱包
+  spin.webm       = 小幅度原地 360 度旋转展示
+  clean.webm      = 女仆扫除
+  tail_slap.webm  = 用鲸鱼尾巴拍打地面
+  nap_startled.webm = 打瞌睡被惊醒

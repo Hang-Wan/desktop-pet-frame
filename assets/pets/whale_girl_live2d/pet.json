@@ -1,0 +1,106 @@
+{
+  "id": "whale_girl_live2d",
+  "name": "鲸鱼娘·Live2D",
+  "credit": "Live2D 模型 © 氵六青（B站 UID 11272072，无偿分享）· 角色形象：上善无形「溟月」原作 + ZipZipPipe 女仆鲸鱼娘二次设计 · 素材许可 CC BY-NC-SA 4.0（非商业，见本目录 PROVENANCE.md / AUTHORS.md）· 渲染管道参考 Andersen216/dsh-whale-girl-live2d（代码 MIT）",
+  "frame_width": 300,
+  "fps": 24.0,
+  "facing": "front",
+  "actions": {
+    "idle": {
+      "dir": "frames/idle",
+      "loop": true,
+      "frames": 144,
+      "fps": 24.0
+    },
+    "happy": {
+      "dir": "frames/happy",
+      "loop": false,
+      "frames": 106,
+      "fps": 24.0
+    },
+    "stretch": {
+      "dir": "frames/stretch",
+      "loop": false,
+      "frames": 129,
+      "fps": 24.0
+    },
+    "bubble": {
+      "dir": "frames/bubble",
+      "loop": false,
+      "frames": 134,
+      "fps": 24.0
+    },
+    "eat": {
+      "dir": "frames/eat",
+      "loop": false,
+      "frames": 134,
+      "fps": 24.0
+    },
+    "bento": {
+      "dir": "frames/bento",
+      "loop": false,
+      "frames": 36,
+      "fps": 24.0
+    },
+    "startle": {
+      "dir": "frames/startle",
+      "loop": false,
+      "frames": 23,
+      "fps": 24.0
+    },
+    "work": {
+      "dir": "frames/work",
+      "loop": false,
+      "frames": 94,
+      "fps": 24.0
+    },
+    "peek": {
+      "dir": "frames/peek",
+      "loop": false,
+      "frames": 40,
+      "fps": 24.0
+    },
+    "angry": {
+      "dir": "frames/angry",
+      "loop": false,
+      "frames": 65,
+      "fps": 24.0
+    },
+    "shy": {
+      "dir": "frames/shy",
+      "loop": false,
+      "frames": 65,
+      "fps": 24.0
+    },
+    "drag": {
+      "dir": "frames/drag",
+      "loop": false,
+      "frames": 65,
+      "fps": 24.0
+    },
+    "think": {
+      "dir": "frames/think",
+      "loop": false,
+      "frames": 65,
+      "fps": 24.0
+    },
+    "sleep": {
+      "dir": "frames/sleep",
+      "loop": true,
+      "frames": 108,
+      "fps": 24.0
+    },
+    "sleepy": {
+      "dir": "frames/sleepy",
+      "loop": false,
+      "frames": 65,
+      "fps": 24.0
+    },
+    "tea": {
+      "dir": "frames/tea",
+      "loop": false,
+      "frames": 65,
+      "fps": 24.0
+    }
+  }
+}
