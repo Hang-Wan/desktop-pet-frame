@@ -9,10 +9,7 @@
 用于测试本地部署模型的ai小型模型的任务能力。
 
 - **创作人 / Owner**：Hang-Wan
-- **AI 共同创作者**：Qwen4（qwen4-35b-a3b-ultra）· Strata 桌面代理环境 ——
-  代码实现、Live2D 无头渲染管道、素材处理、测试验证与 bug 修复均由 AI 协作完成
-
-从 PySide6 帧动画桌宠起步，到 Live2D 模型捕获管道、动作过渡、大模型接入，
+- **AI 共同创作者**：Qwen4（qwen4-35b-a3b-ultra）· Strata 桌面代理环境
 
 ## 快速开始
 
