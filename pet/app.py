@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import config as cfg_mod
-from .brain import Brain
+from .brain import Brain, emotion_action
 from .sprite import SpriteAnimator, load_pack
 from .tasks import TaskManager
 from .window import PetWindow
@@ -342,8 +342,15 @@ class PetController(QObject):
     def _on_brain_reply(self, reply):
         ms = min(16000, 4500 + len(reply.text) * 90)
         self.window.say(reply.text, ms)
-        if reply.action != "think":
-            self.sprite.play(reply.action)
+        if reply.action == "think":
+            return
+        if reply.from_llm:
+            # LLM 闲聊：从回复内容提取情绪 → 对应动作（无情绪则回退原动作）
+            act = emotion_action(reply.text) or reply.action
+            self._play_any(act, "happy", "bubble")
+        else:
+            # 本地指令：动作在形象包里就播；缺动作（如 live2d 包无 watch/sign）按候选链兜底
+            self._play_any(reply.action, "happy", "bubble")
 
     def _on_brain_failed(self, err: str):
         self.window.say(f"出错了：{err}", 8000)
