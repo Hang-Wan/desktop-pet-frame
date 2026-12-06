@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""无头交互测试（真实 PetController 级）：拖拽 / 双击对话框竞态 / 三连点。"""
+"""无头交互测试（真实 PetController 级）：拖拽 / 双击对话框 / 连点保持 / n==2 兜底。"""
 import os
 import random
 import sys
@@ -42,14 +42,22 @@ app.processEvents()
 results["chat"] = w.chat.isVisible()
 print("测试2 双击 → 聊天条可见:", w.chat.isVisible(), "✓" if results["chat"] else "✗（竞态未修复）")
 
-# --- 测试 3：三连点 → 收起聊天条（生气分支）---
-w.show_chat()
+# --- 测试 3：聊天条打开时手快三连点 → 保持打开（不再被生气分支收走）---
 w.clicked.emit(1)
 w.clicked.emit(2)
 w.clicked.emit(3)
 app.processEvents()
-results["triple"] = not w.chat.isVisible()
-print("测试3 三连点 → 聊天条已收起:", not w.chat.isVisible(), "✓" if results["triple"] else "✗")
+results["triple_keep"] = w.chat.isVisible()
+print("测试3 连点(聊天条开) → 保持:", w.chat.isVisible(), "✓" if results["triple_keep"] else "✗（被收走了）")
+
+# --- 测试 4：聊天条关闭时窗口期两击 → n==2 兜底直接打开（不依赖系统双击合成）---
+w.chat.hide()
+app.processEvents()
+w.clicked.emit(1)
+w.clicked.emit(2)
+app.processEvents()
+results["double_open"] = w.chat.isVisible()
+print("测试4 两击兜底 → 聊天条打开:", w.chat.isVisible(), "✓" if results["double_open"] else "✗")
 
 print()
 print("ALL_PASS" if all(results.values()) else "HAS_FAIL")

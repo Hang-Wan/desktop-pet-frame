@@ -298,13 +298,16 @@ class PetController(QObject):
             self._play_any("startle", "happy", "sleepy")
             self.window.say(random.choice(WAKE_LINES), 5000)
             return
+        if self.window.chat.isVisible():
+            # 聊天条打开时：任何点击都不抢不藏（含双击第二下 release 与手快连点）
+            return
         if n >= 3:
-            self.window.chat.hide()  # 连点生气：收起可能被双击打开的聊天条
             self._play_any("angry", "startle", "happy")
             self.window.say(random.choice(ANGRY_LINES), 6000)
             return
-        if self.window.chat.isVisible():
-            # 双击的第二下 release 会再发一次 clicked：聊天条已打开，不抢不藏
+        if n == 2:
+            # 窗口期内第二击直接打开聊天条：不依赖系统双击合成，触发更可靠
+            self.window.show_chat()
             return
         pool = [a for a in ("happy", "shy") if a in self.pack.actions] or ["happy"]
         if random.random() < 0.5:
@@ -371,6 +374,8 @@ class PetController(QObject):
 
     def open_settings(self):
         dlg = SettingsDialog(self.cfg, self.window)
+        # 宠物窗口永久置顶会盖住对话框：让对话框同入置顶带
+        dlg.setWindowFlag(Qt.WindowStaysOnTopHint, True)
         dlg.exec()
 
     def quit(self):
