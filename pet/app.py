@@ -211,7 +211,7 @@ class PetController(QObject):
         self.window.set_sprite(self.sprite, self._draw_width())
         self.window.set_anim_meta(self.pack.labels, self.pack.categories)
         if self.state.get("x") is not None:
-            self.window.move(int(self.state["x"]), int(self.state["y"]))
+            self._restore_position_h_aware()
         else:
             geo = QGuiApplication.primaryScreen().availableGeometry()
             self.window.move(geo.right() - self.window.width() - 60,
@@ -297,21 +297,50 @@ class PetController(QObject):
         except Exception as e:
             self.window.say(f"这个形象包加载失败：{e}", 8000)
             return
+        old_wh = (self.window.width(), self.window.height())
         self._build_sprite()
         self.window.set_sprite(self.sprite, self._draw_width())
+        # 换包改窗口尺寸 → 按脚底中心锚点平移，角色不瞬移
+        self._reanchor_center_bottom(*old_wh)
+        self.window.clamp_to_screen()
         self.window.set_anim_meta(self.pack.labels, self.pack.categories)
         self.cfg["pet"]["pack"] = pack_id
         cfg_mod.save_config(self.cfg)
         self.sprite.play("idle")
         self.window.say("换上新形象啦，好看吗？🐋", 5000)
+        self._save_position()
 
     def _apply_size(self, delta: float):
         size = min(1.6, max(0.6, float(self.cfg["pet"].get("size", 1.0)) + delta))
         self.cfg["pet"]["size"] = round(size, 2)
         cfg_mod.save_config(self.cfg)
+        old_wh = (self.window.width(), self.window.height())
         self.window.set_sprite(self.sprite, self._draw_width())
+        self._reanchor_center_bottom(*old_wh)
         self.window.clamp_to_screen()
         self._save_position()
+
+    def _restore_position_h_aware(self):
+        """按 state.json 恢复位置；存的窗口尺寸与当前不一致时（换包/布局改动后）
+        按"脚底中心"锚点平移，保证角色在屏幕上不跳。"""
+        x, y = int(self.state["x"]), int(self.state["y"])
+        old_w, old_h = self.state.get("w"), self.state.get("h")
+        new_w, new_h = self.window.width(), self.window.height()
+        if old_w and old_h and (int(old_w), int(old_h)) != (new_w, new_h):
+            x += int(round((old_w - new_w) / 2.0))
+            y += int(old_h) - int(new_h)
+        self.window.move(x, y)
+
+    def _reanchor_center_bottom(self, old_w: int, old_h: int):
+        """窗口尺寸变化后平移窗口，保持角色"脚底中心"在屏幕上不动
+        （角色在窗口内底部居中锚定）。"""
+        new_w, new_h = self.window.width(), self.window.height()
+        dx = (old_w - new_w) / 2.0
+        dy = old_h - new_h
+        if abs(dx) < 0.5 and abs(dy) < 0.5:
+            return
+        self.window.move(int(round(self.window.x() + dx)),
+                         int(round(self.window.y() + dy)))
 
     def _on_action_finished(self, action: str):
         if self._seq_queue:
@@ -500,6 +529,9 @@ class PetController(QObject):
     def _save_position(self):
         self.state["x"] = self.window.x()
         self.state["y"] = self.window.y()
+        # 记下窗口尺寸：下次启动若尺寸不同（换包/布局改动）按脚底锚点平移
+        self.state["w"] = self.window.width()
+        self.state["h"] = self.window.height()
         cfg_mod.save_state(self.state)
 
     # ---------- 提醒调度 ----------
