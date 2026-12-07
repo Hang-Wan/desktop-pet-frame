@@ -29,6 +29,8 @@ class PetWindow(QWidget):
 
         self.sprite: SpriteAnimator | None = None
         self._draw_w = 200
+        self._anim_labels = {}
+        self._anim_categories = {}
         self._flip = False
         self._dragging = False
         self._drag_offset = QPoint()
@@ -49,6 +51,11 @@ class PetWindow(QWidget):
         self.sprite = sprite
         self._draw_w = draw_width
         self._resize_for_sprite()
+
+    def set_anim_meta(self, labels: dict, categories: dict):
+        """形象包元信息（动作显示名 / 分类），供右键「表演动作」菜单使用。"""
+        self._anim_labels = labels or {}
+        self._anim_categories = categories or {}
 
     def _resize_for_sprite(self):
         if self.sprite is None:
@@ -237,6 +244,7 @@ class PetWindow(QWidget):
         menu.addAction("📅 查看日程", lambda: self.menu_action.emit("schedule"))
         menu.addSeparator()
         menu.addAction("🐟 喂小鱼干", lambda: self.menu_action.emit("feed"))
+        self._fill_anim_menu(menu)
         size_menu = menu.addMenu("🎨 形象")
         size_menu.addAction("放大一点", lambda: self.menu_action.emit("grow"))
         size_menu.addAction("缩小一点", lambda: self.menu_action.emit("shrink"))
@@ -246,6 +254,21 @@ class PetWindow(QWidget):
         menu.addAction("⚙️ 设置…", lambda: self.menu_action.emit("settings"))
         menu.addAction("❌ 退出", lambda: self.menu_action.emit("quit"))
         menu.exec(pos)
+
+    def _fill_anim_menu(self, menu: QMenu):
+        """「表演动作」子菜单：按形象包分类分组点播 + 随机表演。"""
+        if not self._anim_categories:
+            return
+        anim_menu = menu.addMenu("🎭 表演动作")
+        anim_menu.addAction("🎲 随机表演", lambda: self.menu_action.emit("anim_random"))
+        anim_menu.addSeparator()
+        for cname, keys in self._anim_categories.items():
+            sub = anim_menu.addMenu(cname)
+            for k in keys:
+                sub.addAction(
+                    self._anim_labels.get(k, k),
+                    lambda _=False, key=k: self.menu_action.emit(f"anim:{key}"),
+                )
 
     def _fill_pack_menu(self, size_menu: QMenu):
         from .config import list_packs

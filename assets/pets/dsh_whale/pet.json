@@ -1,0 +1,1081 @@
+{
+  "id": "dsh_whale",
+  "name": "鲸鱼娘·大肥鱼（dsh-pet 素材）",
+  "credit": "动画素材 © PC2005-cloud/dsh-pet · 形象「大肥鱼」CC BY-NC-SA 4.0 · 仅供私人使用，请勿分发",
+  "frame_width": 320,
+  "fps": 24,
+  "facing": "front",
+  "actions": {
+    "三球抛接": {
+      "dir": "frames/三球抛接",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "三球抛接"
+    },
+    "下五子棋": {
+      "dir": "frames/下五子棋",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "下五子棋"
+    },
+    "peek": {
+      "dir": "frames/peek",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "东张西望"
+    },
+    "中秋赏月吃月饼": {
+      "dir": "frames/中秋赏月吃月饼",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "中秋赏月吃月饼"
+    },
+    "优雅女仆舞": {
+      "dir": "frames/优雅女仆舞",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "优雅女仆舞"
+    },
+    "余额-分文不剩": {
+      "dir": "frames/余额-分文不剩",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "余额-分文不剩"
+    },
+    "余额-数金皱眉": {
+      "dir": "frames/余额-数金皱眉",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "余额-数金皱眉"
+    },
+    "余额-袋空如洗": {
+      "dir": "frames/余额-袋空如洗",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "余额-袋空如洗"
+    },
+    "余额-金袋叮当": {
+      "dir": "frames/余额-金袋叮当",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "余额-金袋叮当"
+    },
+    "余额-钱袋如常": {
+      "dir": "frames/余额-钱袋如常",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "余额-钱袋如常"
+    },
+    "余额-钱袋满溢": {
+      "dir": "frames/余额-钱袋满溢",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "余额-钱袋满溢"
+    },
+    "侧身急躁跑": {
+      "dir": "frames/侧身急躁跑",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "侧身急躁跑"
+    },
+    "偷吃零食被抓住": {
+      "dir": "frames/偷吃零食被抓住",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "偷吃零食被抓住"
+    },
+    "work": {
+      "dir": "frames/work",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "写代码"
+    },
+    "写福字": {
+      "dir": "frames/写福字",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "写福字"
+    },
+    "凭空生花": {
+      "dir": "frames/凭空生花",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "凭空生花"
+    },
+    "动物环绕": {
+      "dir": "frames/动物环绕",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "动物环绕"
+    },
+    "cube": {
+      "dir": "frames/cube",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "原地专心玩魔方"
+    },
+    "sleepy": {
+      "dir": "frames/sleepy",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "原地小憩沉眠"
+    },
+    "原地左转奔跑": {
+      "dir": "frames/原地左转奔跑",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "原地左转奔跑"
+    },
+    "原地敲击桌面互动": {
+      "dir": "frames/原地敲击桌面互动",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "原地敲击桌面互动"
+    },
+    "float": {
+      "dir": "frames/float",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "原地漂浮踏步"
+    },
+    "原地跳跃抓碎头顶物品": {
+      "dir": "frames/原地跳跃抓碎头顶物品",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "原地跳跃抓碎头顶物品"
+    },
+    "原地蹲下玩玩具汽车": {
+      "dir": "frames/原地蹲下玩玩具汽车",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "原地蹲下玩玩具汽车"
+    },
+    "原地重力下蹲压缩": {
+      "dir": "frames/原地重力下蹲压缩",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "原地重力下蹲压缩"
+    },
+    "变鸽子": {
+      "dir": "frames/变鸽子",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "变鸽子"
+    },
+    "可爱宅舞": {
+      "dir": "frames/可爱宅舞",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "可爱宅舞"
+    },
+    "吃Token": {
+      "dir": "frames/吃Token",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃Token"
+    },
+    "tea": {
+      "dir": "frames/tea",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃冰淇淋融化"
+    },
+    "bento": {
+      "dir": "frames/bento",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃午餐"
+    },
+    "吃大闸蟹": {
+      "dir": "frames/吃大闸蟹",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃大闸蟹"
+    },
+    "吃年糕": {
+      "dir": "frames/吃年糕",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃年糕"
+    },
+    "吃早餐": {
+      "dir": "frames/吃早餐",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃早餐"
+    },
+    "吃晚餐": {
+      "dir": "frames/吃晚餐",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃晚餐"
+    },
+    "吃汤圆": {
+      "dir": "frames/吃汤圆",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃汤圆"
+    },
+    "eat": {
+      "dir": "frames/eat",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃白饭"
+    },
+    "吃粽子": {
+      "dir": "frames/吃粽子",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃粽子"
+    },
+    "吃糖葫芦": {
+      "dir": "frames/吃糖葫芦",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃糖葫芦"
+    },
+    "吃腊八粥": {
+      "dir": "frames/吃腊八粥",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃腊八粥"
+    },
+    "吃西瓜": {
+      "dir": "frames/吃西瓜",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃西瓜"
+    },
+    "吃重阳糕": {
+      "dir": "frames/吃重阳糕",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃重阳糕"
+    },
+    "吃长寿面": {
+      "dir": "frames/吃长寿面",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃长寿面"
+    },
+    "吃青团": {
+      "dir": "frames/吃青团",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃青团"
+    },
+    "吃饭·碗饭": {
+      "dir": "frames/吃饭·碗饭",
+      "loop": false,
+      "frames": 123,
+      "fps": 24.0,
+      "label": "吃饭·碗饭"
+    },
+    "吃饭团": {
+      "dir": "frames/吃饭团",
+      "loop": false,
+      "frames": 123,
+      "fps": 24.0,
+      "label": "吃饭团"
+    },
+    "吃饺子": {
+      "dir": "frames/吃饺子",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吃饺子"
+    },
+    "吹气球": {
+      "dir": "frames/吹气球",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吹气球"
+    },
+    "吹笛子": {
+      "dir": "frames/吹笛子",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "吹笛子"
+    },
+    "yawn": {
+      "dir": "frames/yawn",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "哈欠连天"
+    },
+    "堆雪人": {
+      "dir": "frames/堆雪人",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "堆雪人"
+    },
+    "大口吃零食": {
+      "dir": "frames/大口吃零食",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "大口吃零食"
+    },
+    "女仆屈膝礼仪": {
+      "dir": "frames/女仆屈膝礼仪",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "女仆屈膝礼仪"
+    },
+    "spin": {
+      "dir": "frames/spin",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "小幅度原地360度旋转展示"
+    },
+    "小提琴演奏": {
+      "dir": "frames/小提琴演奏",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "小提琴演奏"
+    },
+    "watch": {
+      "dir": "frames/watch",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "工作状态-原地踱步张望"
+    },
+    "工作状态-垂头叹气冒汗": {
+      "dir": "frames/工作状态-垂头叹气冒汗",
+      "loop": false,
+      "frames": 118,
+      "fps": 24.0,
+      "label": "工作状态-垂头叹气冒汗"
+    },
+    "工作状态-忙碌点按": {
+      "dir": "frames/工作状态-忙碌点按",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "工作状态-忙碌点按"
+    },
+    "think": {
+      "dir": "frames/think",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "工作状态-思考冒泡"
+    },
+    "工作状态-清点归档": {
+      "dir": "frames/工作状态-清点归档",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "工作状态-清点归档"
+    },
+    "工作状态-雀跃庆祝": {
+      "dir": "frames/工作状态-雀跃庆祝",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "工作状态-雀跃庆祝"
+    },
+    "开心小跑": {
+      "dir": "frames/开心小跑",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "开心小跑"
+    },
+    "idle": {
+      "dir": "frames/idle",
+      "loop": true,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "待机呼吸休闲"
+    },
+    "hum": {
+      "dir": "frames/hum",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "悠闲哼歌"
+    },
+    "扑克魔术": {
+      "dir": "frames/扑克魔术",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "扑克魔术"
+    },
+    "nap_startled": {
+      "dir": "frames/nap_startled",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "打瞌睡被惊醒"
+    },
+    "抽陀螺": {
+      "dir": "frames/抽陀螺",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "抽陀螺"
+    },
+    "拆礼物": {
+      "dir": "frames/拆礼物",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "拆礼物"
+    },
+    "插茱萸赏菊": {
+      "dir": "frames/插茱萸赏菊",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "插茱萸赏菊"
+    },
+    "摇扇纳凉": {
+      "dir": "frames/摇扇纳凉",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "摇扇纳凉"
+    },
+    "撸猫": {
+      "dir": "frames/撸猫",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "撸猫"
+    },
+    "wallet": {
+      "dir": "frames/wallet",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "收红包"
+    },
+    "放孔明灯": {
+      "dir": "frames/放孔明灯",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "放孔明灯"
+    },
+    "放河灯": {
+      "dir": "frames/放河灯",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "放河灯"
+    },
+    "放烟花": {
+      "dir": "frames/放烟花",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "放烟花"
+    },
+    "放风筝": {
+      "dir": "frames/放风筝",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "放风筝"
+    },
+    "整体换装试色": {
+      "dir": "frames/整体换装试色",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "整体换装试色"
+    },
+    "是啊，吃什么": {
+      "dir": "frames/是啊，吃什么",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "是啊，吃什么"
+    },
+    "clean": {
+      "dir": "frames/clean",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "晨间刷牙"
+    },
+    "期待开饭": {
+      "dir": "frames/期待开饭",
+      "loop": false,
+      "frames": 123,
+      "fps": 24.0,
+      "label": "期待开饭"
+    },
+    "涮火锅": {
+      "dir": "frames/涮火锅",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "涮火锅"
+    },
+    "深度思考碎碎念": {
+      "dir": "frames/深度思考碎碎念",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "深度思考碎碎念"
+    },
+    "angry": {
+      "dir": "frames/angry",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "点击回应-傲娇生气"
+    },
+    "点击回应-元气挥手": {
+      "dir": "frames/点击回应-元气挥手",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "点击回应-元气挥手"
+    },
+    "shy": {
+      "dir": "frames/shy",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "点击回应-害羞惊讶"
+    },
+    "happy": {
+      "dir": "frames/happy",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "点击回应-开心跃动"
+    },
+    "点击回应-挠痒咯咯笑": {
+      "dir": "frames/点击回应-挠痒咯咯笑",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "点击回应-挠痒咯咯笑"
+    },
+    "照镜子": {
+      "dir": "frames/照镜子",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "照镜子"
+    },
+    "玩水枪": {
+      "dir": "frames/玩水枪",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "玩水枪"
+    },
+    "玩游戏气急败坏": {
+      "dir": "frames/玩游戏气急败坏",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "玩游戏气急败坏"
+    },
+    "tail_slap": {
+      "dir": "frames/tail_slap",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "用鲸鱼尾巴拍打地面"
+    },
+    "sleep_start": {
+      "dir": "frames/sleep_start",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "睡觉-开始"
+    },
+    "sleep": {
+      "dir": "frames/sleep",
+      "loop": true,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "睡觉-循环"
+    },
+    "sleep_end": {
+      "dir": "frames/sleep_end",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "睡觉-起来"
+    },
+    "碎碎念-发呆碎碎念": {
+      "dir": "frames/碎碎念-发呆碎碎念",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "碎碎念-发呆碎碎念"
+    },
+    "碎碎念-对屏碎碎念": {
+      "dir": "frames/碎碎念-对屏碎碎念",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "碎碎念-对屏碎碎念"
+    },
+    "碎碎念-擦桌碎碎念": {
+      "dir": "frames/碎碎念-擦桌碎碎念",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "碎碎念-擦桌碎碎念"
+    },
+    "碰撞回应-眩晕扶额": {
+      "dir": "frames/碰撞回应-眩晕扶额",
+      "loop": false,
+      "frames": 217,
+      "fps": 24.0,
+      "label": "碰撞回应-眩晕扶额"
+    },
+    "穿针乞巧": {
+      "dir": "frames/穿针乞巧",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "穿针乞巧"
+    },
+    "舞狮头": {
+      "dir": "frames/舞狮头",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "舞狮头"
+    },
+    "荡秋千": {
+      "dir": "frames/荡秋千",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "荡秋千"
+    },
+    "萌化小幽灵": {
+      "dir": "frames/萌化小幽灵",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "萌化小幽灵"
+    },
+    "蓝鲸现世": {
+      "dir": "frames/蓝鲸现世",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "蓝鲸现世"
+    },
+    "蝴蝶蜜蜂环绕头顶开花": {
+      "dir": "frames/蝴蝶蜜蜂环绕头顶开花",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "蝴蝶蜜蜂环绕头顶开花"
+    },
+    "walk": {
+      "dir": "frames/walk",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "螃蟹走路"
+    },
+    "startle": {
+      "dir": "frames/startle",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "被吓一跳"
+    },
+    "被落叶淹没": {
+      "dir": "frames/被落叶淹没",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "被落叶淹没"
+    },
+    "drag": {
+      "dir": "frames/drag",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "被鼠标拖拽悬空反馈"
+    },
+    "装点圣诞树": {
+      "dir": "frames/装点圣诞树",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "装点圣诞树"
+    },
+    "讨糖南瓜灯": {
+      "dir": "frames/讨糖南瓜灯",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "讨糖南瓜灯"
+    },
+    "stretch": {
+      "dir": "frames/stretch",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "超大伸懒腰"
+    },
+    "踢毽子": {
+      "dir": "frames/踢毽子",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "踢毽子"
+    },
+    "轻快摇摆舞": {
+      "dir": "frames/轻快摇摆舞",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "轻快摇摆舞"
+    },
+    "sign": {
+      "dir": "frames/sign",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "轻快记录"
+    },
+    "骑木马": {
+      "dir": "frames/骑木马",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "骑木马"
+    },
+    "bubble": {
+      "dir": "frames/bubble",
+      "loop": false,
+      "frames": 241,
+      "fps": 24.0,
+      "label": "鲸鱼吐泡泡特效"
+    }
+  },
+  "labels": {
+    "idle": "待机呼吸休闲",
+    "happy": "点击回应-开心跃动",
+    "shy": "点击回应-害羞惊讶",
+    "angry": "点击回应-傲娇生气",
+    "drag": "被鼠标拖拽悬空反馈",
+    "think": "工作状态-思考冒泡",
+    "sleep": "睡觉-循环",
+    "sleep_start": "睡觉-开始",
+    "sleep_end": "睡觉-起来",
+    "sleepy": "原地小憩沉眠",
+    "yawn": "哈欠连天",
+    "stretch": "超大伸懒腰",
+    "eat": "吃白饭",
+    "bento": "吃午餐",
+    "tea": "吃冰淇淋融化",
+    "bubble": "鲸鱼吐泡泡特效",
+    "walk": "螃蟹走路",
+    "float": "原地漂浮踏步",
+    "watch": "工作状态-原地踱步张望",
+    "sign": "轻快记录",
+    "startle": "被吓一跳",
+    "cube": "原地专心玩魔方",
+    "hum": "悠闲哼歌",
+    "work": "写代码",
+    "peek": "东张西望",
+    "wallet": "收红包",
+    "spin": "小幅度原地360度旋转展示",
+    "clean": "晨间刷牙",
+    "tail_slap": "用鲸鱼尾巴拍打地面",
+    "nap_startled": "打瞌睡被惊醒",
+    "三球抛接": "三球抛接",
+    "下五子棋": "下五子棋",
+    "中秋赏月吃月饼": "中秋赏月吃月饼",
+    "优雅女仆舞": "优雅女仆舞",
+    "余额-分文不剩": "余额-分文不剩",
+    "余额-数金皱眉": "余额-数金皱眉",
+    "余额-袋空如洗": "余额-袋空如洗",
+    "余额-金袋叮当": "余额-金袋叮当",
+    "余额-钱袋如常": "余额-钱袋如常",
+    "余额-钱袋满溢": "余额-钱袋满溢",
+    "侧身急躁跑": "侧身急躁跑",
+    "偷吃零食被抓住": "偷吃零食被抓住",
+    "写福字": "写福字",
+    "凭空生花": "凭空生花",
+    "动物环绕": "动物环绕",
+    "原地左转奔跑": "原地左转奔跑",
+    "原地敲击桌面互动": "原地敲击桌面互动",
+    "原地跳跃抓碎头顶物品": "原地跳跃抓碎头顶物品",
+    "原地蹲下玩玩具汽车": "原地蹲下玩玩具汽车",
+    "原地重力下蹲压缩": "原地重力下蹲压缩",
+    "变鸽子": "变鸽子",
+    "可爱宅舞": "可爱宅舞",
+    "吃Token": "吃Token",
+    "吃大闸蟹": "吃大闸蟹",
+    "吃年糕": "吃年糕",
+    "吃早餐": "吃早餐",
+    "吃晚餐": "吃晚餐",
+    "吃汤圆": "吃汤圆",
+    "吃粽子": "吃粽子",
+    "吃糖葫芦": "吃糖葫芦",
+    "吃腊八粥": "吃腊八粥",
+    "吃西瓜": "吃西瓜",
+    "吃重阳糕": "吃重阳糕",
+    "吃长寿面": "吃长寿面",
+    "吃青团": "吃青团",
+    "吃饭·碗饭": "吃饭·碗饭",
+    "吃饭团": "吃饭团",
+    "吃饺子": "吃饺子",
+    "吹气球": "吹气球",
+    "吹笛子": "吹笛子",
+    "堆雪人": "堆雪人",
+    "大口吃零食": "大口吃零食",
+    "女仆屈膝礼仪": "女仆屈膝礼仪",
+    "小提琴演奏": "小提琴演奏",
+    "工作状态-垂头叹气冒汗": "工作状态-垂头叹气冒汗",
+    "工作状态-忙碌点按": "工作状态-忙碌点按",
+    "工作状态-清点归档": "工作状态-清点归档",
+    "工作状态-雀跃庆祝": "工作状态-雀跃庆祝",
+    "开心小跑": "开心小跑",
+    "扑克魔术": "扑克魔术",
+    "抽陀螺": "抽陀螺",
+    "拆礼物": "拆礼物",
+    "插茱萸赏菊": "插茱萸赏菊",
+    "摇扇纳凉": "摇扇纳凉",
+    "撸猫": "撸猫",
+    "放孔明灯": "放孔明灯",
+    "放河灯": "放河灯",
+    "放烟花": "放烟花",
+    "放风筝": "放风筝",
+    "整体换装试色": "整体换装试色",
+    "是啊，吃什么": "是啊，吃什么",
+    "期待开饭": "期待开饭",
+    "涮火锅": "涮火锅",
+    "深度思考碎碎念": "深度思考碎碎念",
+    "点击回应-元气挥手": "点击回应-元气挥手",
+    "点击回应-挠痒咯咯笑": "点击回应-挠痒咯咯笑",
+    "照镜子": "照镜子",
+    "玩水枪": "玩水枪",
+    "玩游戏气急败坏": "玩游戏气急败坏",
+    "碎碎念-发呆碎碎念": "碎碎念-发呆碎碎念",
+    "碎碎念-对屏碎碎念": "碎碎念-对屏碎碎念",
+    "碎碎念-擦桌碎碎念": "碎碎念-擦桌碎碎念",
+    "碰撞回应-眩晕扶额": "碰撞回应-眩晕扶额",
+    "穿针乞巧": "穿针乞巧",
+    "舞狮头": "舞狮头",
+    "荡秋千": "荡秋千",
+    "萌化小幽灵": "萌化小幽灵",
+    "蓝鲸现世": "蓝鲸现世",
+    "蝴蝶蜜蜂环绕头顶开花": "蝴蝶蜜蜂环绕头顶开花",
+    "被落叶淹没": "被落叶淹没",
+    "装点圣诞树": "装点圣诞树",
+    "讨糖南瓜灯": "讨糖南瓜灯",
+    "踢毽子": "踢毽子",
+    "轻快摇摆舞": "轻快摇摆舞",
+    "骑木马": "骑木马"
+  },
+  "categories": {
+    "小动作": [
+      "hum",
+      "stretch",
+      "原地敲击桌面互动",
+      "原地重力下蹲压缩",
+      "yawn",
+      "sleepy",
+      "女仆屈膝礼仪",
+      "startle",
+      "spin",
+      "偷吃零食被抓住",
+      "tail_slap",
+      "nap_startled",
+      "照镜子",
+      "整体换装试色",
+      "sign",
+      "work",
+      "摇扇纳凉",
+      "clean"
+    ],
+    "玩耍": [
+      "cube",
+      "原地蹲下玩玩具汽车",
+      "bubble",
+      "原地跳跃抓碎头顶物品",
+      "玩游戏气急败坏",
+      "玩水枪",
+      "小提琴演奏",
+      "蓝鲸现世",
+      "优雅女仆舞",
+      "轻快摇摆舞",
+      "可爱宅舞",
+      "吹气球",
+      "动物环绕",
+      "放风筝",
+      "拆礼物",
+      "变鸽子",
+      "扑克魔术",
+      "抽陀螺",
+      "吹笛子",
+      "蝴蝶蜜蜂环绕头顶开花",
+      "撸猫",
+      "凭空生花",
+      "骑木马",
+      "三球抛接",
+      "踢毽子",
+      "下五子棋",
+      "荡秋千"
+    ],
+    "吃什么": [
+      "eat",
+      "大口吃零食",
+      "吃Token",
+      "吃早餐",
+      "bento",
+      "吃晚餐",
+      "tea",
+      "吃大闸蟹",
+      "吃糖葫芦",
+      "吃长寿面",
+      "吃西瓜",
+      "涮火锅"
+    ],
+    "时节": [
+      "被落叶淹没",
+      "中秋赏月吃月饼",
+      "堆雪人",
+      "放烟花",
+      "吃粽子",
+      "吃年糕",
+      "吃青团",
+      "吃腊八粥",
+      "吃重阳糕",
+      "wallet",
+      "写福字",
+      "穿针乞巧",
+      "舞狮头",
+      "讨糖南瓜灯",
+      "插茱萸赏菊",
+      "放河灯",
+      "萌化小幽灵",
+      "装点圣诞树",
+      "放孔明灯",
+      "吃汤圆",
+      "吃饺子"
+    ],
+    "文字": [
+      "是啊，吃什么",
+      "深度思考碎碎念"
+    ],
+    "工作状态": [
+      "工作状态-忙碌点按",
+      "工作状态-清点归档",
+      "工作状态-雀跃庆祝",
+      "工作状态-垂头叹气冒汗",
+      "碰撞回应-眩晕扶额"
+    ],
+    "余额": [
+      "余额-钱袋满溢",
+      "余额-金袋叮当",
+      "余额-钱袋如常",
+      "余额-数金皱眉",
+      "余额-袋空如洗",
+      "余额-分文不剩"
+    ]
+  },
+  "pools": {
+    "click": [
+      "happy",
+      "shy",
+      "angry",
+      "点击回应-挠痒咯咯笑",
+      "点击回应-元气挥手"
+    ],
+    "move": [
+      {
+        "a": "walk",
+        "face": "left"
+      },
+      {
+        "a": "float",
+        "face": null
+      },
+      {
+        "a": "原地左转奔跑",
+        "face": "left"
+      }
+    ],
+    "baifan": [
+      "开心小跑",
+      "侧身急躁跑",
+      "期待开饭",
+      "吃饭·碗饭",
+      "吃饭团"
+    ],
+    "whisper": [
+      "碎碎念-擦桌碎碎念",
+      "碎碎念-发呆碎碎念",
+      "碎碎念-对屏碎碎念"
+    ],
+    "ambient_weights": {
+      "小动作": 20,
+      "玩耍": 20,
+      "吃什么": 16,
+      "时节": 14,
+      "文字": 10
+    }
+  }
+}

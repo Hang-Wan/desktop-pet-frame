@@ -25,7 +25,8 @@ class ActionSpec:
 
 
 class Pack:
-    def __init__(self, pack_id, name, credit, frame_width, fps, actions: dict, facing="front"):
+    def __init__(self, pack_id, name, credit, frame_width, fps, actions: dict,
+                 facing="front", labels=None, categories=None, pools=None):
         self.id = pack_id
         self.name = name
         self.credit = credit
@@ -33,6 +34,10 @@ class Pack:
         self.fps = fps
         self.actions = actions  # name -> ActionSpec
         self.facing = facing    # 未镜像时角色朝向："left" / "right" / "front"
+        # 形象包可选元信息（菜单/行为编排用；老包没有这些键时为空）
+        self.labels = labels or {}        # 动作键 -> 显示名
+        self.categories = categories or {}  # 分类名 -> [动作键]（随机链/菜单）
+        self.pools = pools or {}          # click/move/baifan/whisper/ambient_weights 事件池
 
 
 def load_pack(pets_dir: Path, pack_id: str) -> Pack:
@@ -56,6 +61,9 @@ def load_pack(pets_dir: Path, pack_id: str) -> Pack:
         float(meta.get("fps", 12)),
         actions,
         meta.get("facing", "front"),
+        meta.get("labels"),
+        meta.get("categories"),
+        meta.get("pools"),
     )
 
 
@@ -66,6 +74,7 @@ class SpriteAnimator(QObject):
     action_finished = Signal(str)
 
     MAX_CACHED = 4  # 内存中最多同时保留几个动作的帧（24fps 下每动作约 40-50MB）
+    _CACHE_BUDGET = 64 * 1024 * 1024  # 单动作帧缓存预算：超出则收紧缓存个数
 
     def __init__(self, pack: Pack):
         super().__init__()
@@ -75,6 +84,7 @@ class SpriteAnimator(QObject):
         self.flipped = False
         self._cache = {}   # action -> list[QImage] | None(加载失败)
         self._order = []   # LRU: 最近使用的动作在前
+        self._max_cached = self.MAX_CACHED
         self.speed = 1.0   # 播放速度倍率（config: behavior.anim_speed）
         # 动作切换交叉淡化：从旧帧快照溶入新动作（原插件双视频缓冲交叉淡入的同款手法）
         self._fade_from = None  # 旧帧快照（QImage 写时复制，持有引用即安全）
@@ -104,6 +114,11 @@ class SpriteAnimator(QObject):
                 imgs.append(img)
         result = imgs or None
         self._cache[action] = result
+        # 大帧包（原始分辨率裁剪后单帧更大）自动收紧缓存个数，控制内存峰值
+        if result and self._max_cached == self.MAX_CACHED:
+            w0, h0 = imgs[0].width(), imgs[0].height()
+            if len(imgs) * w0 * h0 * 4 > self._CACHE_BUDGET:
+                self._max_cached = 2
         self._touch(action)
         return result
 
@@ -112,7 +127,7 @@ class SpriteAnimator(QObject):
         if action in self._order:
             self._order.remove(action)
         self._order.append(action)
-        while len(self._order) > self.MAX_CACHED:
+        while len(self._order) > self._max_cached:
             oldest = self._order.pop(0)
             if oldest != self.action:
                 self._cache.pop(oldest, None)
@@ -183,6 +198,10 @@ class SpriteAnimator(QObject):
             else:
                 finished = self.action
                 self.action_finished.emit(finished)
+                # 处理器可能已切到下一个动作（顺序队列/睡眠循环/拖拽循环）——尊重它，
+                # 只有动作没被切换时才自动回 idle
+                if self.action != finished:
+                    return
                 if finished != "idle":
                     self.play("idle")
                     return

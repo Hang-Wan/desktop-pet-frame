@@ -65,7 +65,10 @@ w.show_chat()
 app.processEvents()
 w.clicked.emit(1)
 app.processEvents()
-results["react_with_chat"] = w.chat.isVisible() and ctrl.sprite.current_action() in ("happy", "shy")
+# 反应动作集随形象包走：有点击回应池验池内，否则验老包的 happy/shy
+_pools = getattr(ctrl.pack, "pools", None) or {}
+_react = set(_pools.get("click") or []) or {"happy", "shy"}
+results["react_with_chat"] = w.chat.isVisible() and ctrl.sprite.current_action() in _react
 print("测试5 聊天条开时点击 → 反应触发且条保持:", results["react_with_chat"], "✓" if results["react_with_chat"] else "✗")
 
 print()

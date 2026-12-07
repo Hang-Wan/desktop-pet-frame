@@ -28,8 +28,8 @@
 | 快速连点 3 下 | 傲娇生气 😤 |
 | 双击 | 打开输入条，聊天 / 下指令 |
 | 按住拖动 | 拎起来到处放（她会随拖动方向倾斜、晕头转向；位置自动记住） |
-| 右键 | 菜单：说话、添加提醒、查看日程、喂小鱼干、形象、设置、退出 |
-| 放置不动 | 带位移动作（float/walk）的形象会自己散步；书桌场景这类"坐定"形象安静待着；10 分钟后犯困入睡 |
+| 右键 | 菜单：说话、添加提醒、查看日程、喂小鱼干、表演动作（分类点播）、形象、设置、退出 |
+| 放置不动 | 带位移动作（float/walk）的形象会自己散步；书桌场景这类"坐定"形象安静待着；空闲久了会自发碎碎念；10 分钟后犯困入睡（入睡/睡醒带专属动画），睡着时偶尔说梦话 |
 
 ## 指令列表（双击宠物后输入）
 
@@ -68,6 +68,10 @@
   （动作/表情/呼吸/物理原生顺滑，真 alpha 无抠图伪影）
 - **鲸鱼娘·小蓝**（webm 抠图动画版）：素材 © [yanzwzz / dsh-whale-girl-pet](https://github.com/yanzwzz/dsh-whale-girl-pet)，MIT 许可（见 `assets/LICENSE-whale-girl-MIT.txt`）；帧序列由 `tools/convert_animations.py` 从 webm 抠黑底生成（**仓库不含其帧文件**，304MB，运行该脚本即可再生）
 - **像素小鲸鱼**（像素画版，无压缩噪声、alpha 完美）：像素画 © [lhh010 / dsh-ui-whale](https://github.com/lhh010/dsh-ui-whale)，BSD 3-Clause（见 `assets/pets/pixel_whale/LICENSE.txt`）；由 `tools/make_pixel_pack.py` 从 `assets/pixel-src/whale-frames.json` 像素数据直接渲染，重新生成即可
+- **鲸鱼娘·大肥鱼**（dsh-pet 素材版，115 个动作）：动画 © [PC2005-cloud / dsh-pet](https://github.com/PC2005-cloud/dsh-pet)，角色形象「大肥鱼」**CC BY-NC-SA 4.0**（完整许可链见 `assets/PROVENANCE-dsh-pet.md`）；
+  帧序列由 `tools/convert_dsh_animations.py` 从 VP9-alpha webm 原尺寸转出（libvpx-vp9 解真实 alpha、
+  全局框裁剪保角色缩放一致、不降采样；**仓库不含源 webm 与帧文件**，私人用途不推送）。
+  该包带完整事件编排：点击回应池、碎碎念/梦话动画、三段式睡觉、移动池、"吃白饭"五段玩法、分类表演菜单
 
 ### 制作自己的形象包
 
@@ -138,7 +142,9 @@
 - 命令解析为本地正则规则（`pet/brain.py`），大模型仅作闲聊兜底（OpenAI 兼容接口，
   推理模型请把设置里 max_tokens 调大）
 - 素材转换工具：`tools/convert_animations.py`（需要 av/numpy/scipy/pillow，venv 里已装好；
-  把 `assets/source-webm/` 下的 webm 转成透明帧序列，黑背景自动抠除）
+  把 `assets/source-webm/` 下的 webm 转成透明帧序列，黑背景自动抠除）；
+  `tools/convert_dsh_animations.py`（dsh-pet 的 VP9-alpha webm → 原尺寸透明帧，
+  需 imageio-ffmpeg 提供带 libvpx-vp9 的 ffmpeg；`--report` 可重新统计包围盒定裁剪框）
 - 指令解析测试：`tools/test_brain.py`；交互回归测试：`tools/test_interactions.py`
 
 ## 许可
@@ -151,6 +157,7 @@
 | --- | --- | --- |
 | 鲸鱼娘·Live2D 模型及派生帧 | CC BY-NC-SA 4.0（非商业） | Live2D 绑定：氵六青；角色形象：上善无形「溟月」原作 + ZipZipPipe 女仆鲸鱼娘二创 —— 完整许可链见 `assets/pets/whale_girl_live2d/PROVENANCE.md` / `AUTHORS.md` |
 | 鲸鱼娘·小蓝 webm 源素材 | MIT | [yanzwzz / dsh-whale-girl-pet](https://github.com/yanzwzz/dsh-whale-girl-pet) |
+| 鲸鱼娘·大肥鱼 webm 源素材（dsh-pet） | CC BY-NC-SA 4.0（形象「大肥鱼」；私人使用不传播） | [PC2005-cloud / dsh-pet](https://github.com/PC2005-cloud/dsh-pet) —— 许可链与署名见 `assets/PROVENANCE-dsh-pet.md` |
 | 像素小鲸鱼 | BSD 3-Clause | [lhh010 / dsh-ui-whale](https://github.com/lhh010/dsh-ui-whale) |
 | Live2D 运行时（pixi / cubism4 / core） | MIT / Live2D Redistributable Code | 见 `assets/live2d-src/PROVENANCE.md` |
 

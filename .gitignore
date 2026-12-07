@@ -21,3 +21,7 @@ assets/to_mat/optional/
 # 授权未核实的候选素材研究产物
 assets/candidate-src/
 tools/preview/candidate_*.png
+# dsh-pet 素材（CC BY-NC-SA 4.0，私人使用不传播）：源 webm 与转换帧不入库
+assets/source-webm-dsh/
+assets/pets/dsh_whale/frames/
+assets/source-webm-dayu/

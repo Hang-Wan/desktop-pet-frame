@@ -44,6 +44,34 @@ WAKE_LINES = [
     "唔……啊……我没在睡觉！（尾巴一激灵）",
     "呼哇，睡得正香呢……有什么吩咐？",
 ]
+# 碎碎念：空闲久了自发冒一句（参考 dsh-pet 的 whisper 玩法；本地台词池，不调模型——
+# 本地 LLM 单并发，后台自动调用会顶掉正在跑的任务的 KV cache）
+WHISPER_LINES = [
+    "今天也要好好喝水哦，我盯着你～",
+    "啦啦啦～哼歌的感觉真不错。",
+    "hey，坐久了记得伸个懒腰！",
+    "我刚数了数，你已经好久没动啦……",
+    "水里的鱼儿也在转圈圈，好悠闲～",
+    "累了就闭眼五分钟，我帮你看着门～",
+    "嘿嘿，是不是在想我？我感觉到了。",
+    "工作嘛，一口一口吃，总能吃完的！",
+    "尾巴擦得亮晶晶～好看吧？",
+    "随机碎碎念：喜欢我吗？不说我就难过三秒钟。",
+    "月亮好圆啊，想吃月饼了……算了，还是米饭。",
+    "摸鱼时间到！嘘——别告诉别人。",
+]
+# 梦话：睡着时按周期弹一句（只弹泡不播动画，与 dsh-pet 同口径）
+SLEEP_TALK_LINES = [
+    "呼……别跑……呼……",
+    "唔……最后一个饭团……呼……",
+    "嘿嘿……大肥鱼……零食分我一半……呼……",
+    "呼……主人……少熬点夜……呼……",
+]
+FEED_LINES = [
+    "咔嚓咔嚓……谢谢投喂！🍚",
+    "吸溜——饭团最好吃了！",
+    "咕噜咕噜，肚子饱啦～谢谢！",
+]
 
 
 def make_tray_icon() -> QIcon:
@@ -181,6 +209,7 @@ class PetController(QObject):
         self.window = PetWindow()
         self.sprite.frame_changed.connect(self.window.refresh)
         self.window.set_sprite(self.sprite, self._draw_width())
+        self.window.set_anim_meta(self.pack.labels, self.pack.categories)
         if self.state.get("x") is not None:
             self.window.move(int(self.state["x"]), int(self.state["y"]))
         else:
@@ -230,10 +259,14 @@ class PetController(QObject):
 
         self.last_interact = time.time()
         self.last_ambient = time.time()
+        self.last_whisper = time.time()
+        self.last_sleep_talk = time.time()
         self.walking = False
         self.asleep = False
         self._dragging = False
         self._walk_target_x = 0
+        self._walk_face = None   # 当前移动动画自身朝向（决定散步时是否镜像）
+        self._seq_queue = []     # 顺序动作队列（吃白饭玩法等）
         self._worker = None
         self._prefetch = None
 
@@ -266,6 +299,7 @@ class PetController(QObject):
             return
         self._build_sprite()
         self.window.set_sprite(self.sprite, self._draw_width())
+        self.window.set_anim_meta(self.pack.labels, self.pack.categories)
         self.cfg["pet"]["pack"] = pack_id
         cfg_mod.save_config(self.cfg)
         self.sprite.play("idle")
@@ -280,15 +314,35 @@ class PetController(QObject):
         self._save_position()
 
     def _on_action_finished(self, action: str):
+        if self._seq_queue:
+            self._play_next_in_sequence()
+            return
         if action == "sleepy" and self.asleep:
+            self._play_any("sleep", "sleepy")
+        elif action == "sleep_start" and self.asleep:
+            # 入睡动画播完 → 接睡眠循环（dsh-pet 的三段式睡觉）
             self._play_any("sleep", "sleepy")
         elif action == "drag" and self._dragging:
             # 还在被拖着 → 循环播放“被拎起来”，避免拖到一半跳回待机
             self._play_any("drag", "idle")
 
+    def _play_sequence(self, keys):
+        """按顺序播完一组动作（如“吃白饭”玩法），队列空后自然回 idle。"""
+        self._seq_queue = list(keys)
+        self._play_next_in_sequence()
+
+    def _play_next_in_sequence(self):
+        while self._seq_queue:
+            a = self._seq_queue.pop(0)
+            if a in self.pack.actions:
+                self.sprite.play(a)
+                return
+        self.sprite.play("idle")
+
     # ---------- 互动 ----------
     def touch(self):
         self.last_interact = time.time()
+        self.last_whisper = time.time()  # 互动后重新计碎碎念间隔
         if self.walking:
             self._stop_walk()
         if self.asleep:
@@ -316,9 +370,10 @@ class PetController(QObject):
         return False
 
     def on_clicked(self, n: int):
+        was_asleep = self.asleep  # touch() 会清 asleep，先记下来
         self.touch()
-        if self.asleep:
-            self._play_any("startle", "happy", "sleepy")
+        if was_asleep:
+            self._play_any("sleep_end", "startle", "happy")
             self.window.say(random.choice(WAKE_LINES), 5000)
             return
         if n >= 3:
@@ -330,10 +385,17 @@ class PetController(QObject):
             self.window.show_chat()
             return
         # 抚摸反应：每次点击都触发（聊天条开合不拦截；say 不再收聊天条）
+        # 形象包带点击回应池（dsh-pet 式 5 种回应）就随机抽，否则回退老逻辑
         self._bond_event("pet")
-        pool = [a for a in ("happy", "shy") if a in self.pack.actions] or ["happy"]
-        if random.random() < 0.5:
+        pools = getattr(self.pack, "pools", None) or {}
+        pool = [a for a in (pools.get("click") or []) if a in self.pack.actions]
+        if pool:
             self.sprite.play(random.choice(pool))
+            if random.random() < 0.6:
+                self.window.say(random.choice(PET_LINES), 5000)
+        elif random.random() < 0.5:
+            pool2 = [a for a in ("happy", "shy") if a in self.pack.actions] or ["happy"]
+            self.sprite.play(random.choice(pool2))
             self.window.say(random.choice(PET_LINES), 5000)
         else:
             self._play_any("happy", "stretch", "bubble")
@@ -342,7 +404,7 @@ class PetController(QObject):
         was_asleep = self.asleep
         self.touch()
         if was_asleep:
-            self._play_any("startle", "happy", "sleepy")
+            self._play_any("sleep_end", "startle", "happy")
         self.window.show_chat()
 
     def on_drag_started(self):
@@ -385,12 +447,29 @@ class PetController(QObject):
             self.window.say(self.tasks.format_schedule(None), 10000)
         elif action == "feed":
             self._bond_event("feed")
-            self._play_any("eat", "bento", "tea", "happy")
-            self.window.say("咔嚓咔嚓……谢谢小鱼干！🐟", 4000)
+            # 形象包带“吃白饭”玩法（五段顺序动作）就演整套，否则单动作兜底
+            pools = getattr(self.pack, "pools", None) or {}
+            seq = [a for a in (pools.get("baifan") or []) if a in self.pack.actions]
+            if len(seq) >= 3:
+                self._play_sequence(seq)
+            else:
+                self._play_any("eat", "bento", "tea", "happy")
+            self.window.say(random.choice(FEED_LINES), 4000)
         elif action == "grow":
             self._apply_size(0.15)
         elif action == "shrink":
             self._apply_size(-0.15)
+        elif action.startswith("anim:"):
+            key = action.split(":", 1)[1]
+            if key in self.pack.actions:
+                self.sprite.play(key)
+            else:
+                self.window.say("这个动作我还没学会呢……", 4000)
+        elif action == "anim_random":
+            skip = {"idle", "sleep", "sleep_start", "sleep_end", "drag"}
+            pool = [k for k in self.pack.actions if k not in skip]
+            if pool:
+                self.sprite.play(random.choice(pool))
         elif action.startswith("pack:"):
             self._switch_pack(action.split(":", 1)[1])
         elif action == "settings":
@@ -457,30 +536,85 @@ class PetController(QObject):
     def _behavior_tick(self):
         if self.walking:
             return
-        idle_s = time.time() - self.last_interact
+        now = time.time()
+        idle_s = now - self.last_interact
+        beh = self.cfg.get("behavior", {})
+        whisper_on = beh.get("whisper", True)
         if self.asleep:
+            # 梦话：睡着时按周期弹一句（只弹泡不播动画不叫醒）
+            if whisper_on and now - self.last_sleep_talk > float(
+                beh.get("sleep_talk_interval", 90)
+            ):
+                self.last_sleep_talk = now
+                self.window.say(random.choice(SLEEP_TALK_LINES), 5000)
             return
-        if idle_s > 600:  # 10 分钟没动静 → 睡觉
+        # 碎碎念：空闲一段时间后自发冒一句（带专属动画，形象包有就播）
+        if whisper_on and idle_s > 120 and now - self.last_whisper > float(
+            beh.get("whisper_interval", 420)
+        ):
+            self.last_whisper = now
+            self._do_whisper()
+            return
+        if idle_s > 600:  # 10 分钟没动静 → 睡觉（三段式：开始→循环）
             self.asleep = True
-            self._play_any("sleepy", "sleep")
+            self.last_sleep_talk = now
+            if "sleep_start" in self.pack.actions:
+                self.sprite.play("sleep_start")
+            else:
+                self._play_any("sleepy", "sleep")
             return
-        if idle_s > 180 and time.time() - self.last_ambient > 90:
-            self.last_ambient = time.time()
-            pool = [a for a in AMBIENT_ACTIONS if a in self.pack.actions]
-            if pool:
-                self.sprite.play(random.choice(pool))
+        if idle_s > 180 and now - self.last_ambient > 90:
+            self.last_ambient = now
+            self._play_ambient()
             return
         if (
-            self.cfg.get("behavior", {}).get("wander", True)
+            beh.get("wander", True)
             and idle_s > 40
             and random.random() < 0.12
         ):
             self._start_walk()
 
+    def _do_whisper(self):
+        pools = getattr(self.pack, "pools", None) or {}
+        anims = [a for a in (pools.get("whisper") or []) if a in self.pack.actions]
+        if anims:
+            self.sprite.play(random.choice(anims))
+        self.window.say(random.choice(WHISPER_LINES), 6000)
+
+    def _play_ambient(self):
+        """待机小动作：形象包带分类+权重就按 dsh-pet 的加权随机链抽，否则老池子。"""
+        pools = getattr(self.pack, "pools", None) or {}
+        weights = pools.get("ambient_weights") or {}
+        cats = getattr(self.pack, "categories", None) or {}
+        names = [c for c in weights if c in cats]
+        if names:
+            total = sum(weights[c] for c in names)
+            r = random.random() * total
+            acc, pick = 0.0, names[0]
+            for c in names:
+                acc += weights[c]
+                if r <= acc:
+                    pick = c
+                    break
+            pool = [a for a in cats[pick] if a in self.pack.actions]
+            if pool:
+                self.sprite.play(random.choice(pool))
+                return
+        pool = [a for a in AMBIENT_ACTIONS if a in self.pack.actions]
+        if pool:
+            self.sprite.play(random.choice(pool))
+
     def _start_walk(self):
-        # 只有动作表里带位移类动作（float/walk）的形象包才散步；
-        # 书桌场景这类"坐定"形象安静待着，避免旧跑步逻辑造成的莫名平移
-        if not any(a in self.pack.actions for a in ("float", "walk")):
+        # 移动动画池（dsh-pet 式）：池里带 face 标注动画自身朝向，平移时按需镜像；
+        # 老包没池子就回退 float/walk 契约动作；都没有 = 坐定形象不散步
+        pools = getattr(self.pack, "pools", None) or {}
+        moves = [m for m in (pools.get("move") or []) if m.get("a") in self.pack.actions]
+        if moves:
+            pick = random.choice(moves)
+            anim, self._walk_face = pick["a"], pick.get("face")
+        elif any(a in self.pack.actions for a in ("float", "walk")):
+            anim, self._walk_face = "float", None
+        else:
             return
         geo = QGuiApplication.primaryScreen().availableGeometry()
         margin = 40
@@ -492,8 +626,7 @@ class PetController(QObject):
         if abs(self._walk_target_x - self.window.x()) < 60:
             return
         self.walking = True
-        # 用“原地漂浮踏步”（踏步动画与平移更匹配），速度放缓
-        self.sprite.play("float")
+        self.sprite.play(anim)
         self.walk_timer.start(40)
 
     def _walk_step(self):
@@ -506,6 +639,12 @@ class PetController(QObject):
         # 按形象包声明的朝向决定镜像：朝向左的包向右移动时镜像，反之亦然
         facing = getattr(self.pack, "facing", "front")
         flip = (facing == "left" and direction > 0) or (facing == "right" and direction < 0)
+        # 移动动画自身朝向与移动方向相反时也要镜像（如“原地左转奔跑”向右跑）
+        face = self._walk_face
+        if face == "left" and direction > 0:
+            flip = True
+        elif face == "right" and direction < 0:
+            flip = True
         self.window.set_flipped(flip)
         self.window.move(cur_x + direction * 3, self.window.y())
 
